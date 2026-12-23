@@ -8,7 +8,7 @@
 // can: a missing link (made) and a missing build (compiled, using the sibling's own compiler).
 //
 // It does nothing when the dependency resolves and its build is newer than its source.
-// ⛔ 2026-09-23: "is built" was not enough. A merge added an export to `cli/src/portable.ts`, the old
+// 2026-09-23: "is built" was not enough. A merge added an export to `cli/src/portable.ts`, the old
 //    `dist` stayed, and every SDK test failed with "does not provide an export named 'classify'" —
 //    a stale build reads exactly like a broken library. So the build is also redone when any source
 //    file is newer than it.

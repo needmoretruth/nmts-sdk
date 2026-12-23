@@ -1,22 +1,22 @@
 // Wallet sign-in: opening an account with a wallet, and the wallets that may open one.
 //
-// ⛔ WHY IT EXISTS. An NMTS account is one secret, and until now there was one way to present it:
+// Why it exists. An NMTS account is one secret, and until now there was one way to present it:
 //    hand the account code over. A program whose users hold Sui wallets — a game, a page, an agent
 //    — had to ask them for that code, which is the worst thing to ask anybody for. An opener is a
 //    second road to the same key: the account's own code, sealed under a key expanded from one
 //    signature, filed under a name derived from that same signature. The server keeps a lump it
 //    cannot open, under a name it cannot trace to a wallet.
 //
-// ⛔ THE ACTS ARE THE COMMAND-LINE PACKAGE'S `openers`, NOT A COPY OF THEM. Which bytes are signed,
+// The acts are the command-line package's `openers`, not a copy of them. Which bytes are signed,
 //    what the two signatures are compared against, when the account's 20 key bytes exist and when
 //    they are wiped — written once, over there, and `nmts openers` and these four verbs are the
 //    same functions with a different caller.
 //
-// ⛔ AND THE SERVER ASKS FOR THE ACCOUNT CODE'S OWN PROOF ON ALL THREE ACCOUNT DOORS, whichever
+// And the server asks for the account code's own proof on all three account doors, whichever
 //    credential the client speaks with. A delegation token is its business's permission; the proof
 //    is an act only whoever holds the code can perform, and every verb here has the code in hand.
 //
-// ⛔ THE MANAGED ROOT IS REFUSED BY NAME, and that is the key-holder law rather than an exception
+// The managed root is refused by name, and that is the key-holder law rather than an exception
 //    to it. An opener is a way for a PERSON'S own wallet to reach a key; where the business holds
 //    the key, the business's own sealed store is already that road, and a slot beside it would be
 //    a second copy of somebody else's account key that nobody asked for. The methods exist, they
@@ -56,14 +56,14 @@ export interface WalletInput {
   /**
    * Which of this wallet's NMTS accounts. Default 1.
    *
-   * ⚠ IT IS INSIDE THE SIGNED BYTES, so nothing can look for the others: asking about a different
+   * It is inside the signed bytes, so nothing can look for the others: asking about a different
    *   number means asking the wallet for a different signature.
    */
   account?: number | undefined;
   /**
    * Scope this wallet's signature to one product.
    *
-   * ⚠ THE PRICE OF LEAVING IT OUT, SAID HERE BECAUSE THIS IS WHERE IT IS CHOSEN: without it, one
+   * The price of leaving it out, said here because this is where it is chosen: without it, one
    *   wallet opens the SAME account everywhere — which is usually what somebody wants, and means
    *   every product that gets this signature opens the same files. With it, this wallet opens an
    *   account that exists for this product alone.
@@ -77,7 +77,7 @@ export interface WalletCredentials extends WalletInput {
   /**
    * The business's token for this user — or a function that fetches it once the account is open.
    *
-   * ⛔ WHY A FUNCTION. A delegation token is signed for ONE account id, and on a device that has
+   * Why a function. A delegation token is signed for ONE account id, and on a device that has
    *    never seen this account the page cannot know that id until the wallet has opened it. The
    *    function is called with the opened account's public id (what `Nmts.accountIdOf` gives) and
    *    answers the token — typically one request to the business's own server.
@@ -94,25 +94,25 @@ export interface Openers {
   /**
    * Attach a wallet, so it opens this account from then on.
    *
-   * ⛔ THE WALLET IS ASKED TO SIGN TWICE AND BOTH ANSWERS MUST MATCH. A wallet that signs
+   * The wallet is asked to sign twice and both answers must match. A wallet that signs
    *    differently each time — multisig, zkLogin, a passkey, a hedging signer — would seal
    *    something it could never open, and the account would be unreachable at the next sign-in.
    *
-   * ⛔ AND WHOEVER HOLDS THAT WALLET CAN THEN OPEN EVERY FILE IN THIS ACCOUNT, from any machine,
+   * And whoever holds that wallet can then open every file in this account, from any machine,
    *    until it is removed.
    */
   addWallet(input: WalletInput): Promise<AttachedWallet>;
   /**
    * Take one opener off this account, by the locator `list()` gives.
    *
-   * ⛔ IT IS "FROM NOW ON", NOT "AS IF IT NEVER KNEW". A wallet that opened this account once has
+   * It is "from now on", not "as if it never knew". A wallet that opened this account once has
    *    held the account's key; the only answer to that is a new account.
    */
   remove(locator: string): Promise<void>;
   /**
    * The sealed 62 bytes of one opener — the file the recovery tool opens with a signature.
    *
-   * ⚠ IT IS WORTH NOTHING WITHOUT THE WALLET, and it needs no credential to fetch: the name it is
+   * It is worth nothing without the wallet, and it needs no credential to fetch: the name it is
    *   filed under comes from the same secret the key does. What it buys is that somebody can keep
    *   their own copy and reach their account with their wallet alone, with this server gone.
    */
@@ -122,12 +122,12 @@ export interface Openers {
 /**
  * Open an account with a wallet: sign once, ask for the slot that signature names, open it.
  *
- * ⛔ WHAT COMES BACK IS THE ACCOUNT. It goes straight into a device client and nowhere else — this
+ * What comes back is the account. It goes straight into a device client and nowhere else — this
  *    package neither sends it anywhere nor writes it down.
  */
 export async function credentialsFromWallet(input: WalletCredentials): Promise<Credentials> {
   const { accountCode } = await signInWithWallet(resolveServer(input.server), openerOf(input));
-  // ⚠ A blank credential stays blank rather than becoming the other kind: the refusal a later call
+  // A blank credential stays blank rather than becoming the other kind: the refusal a later call
   //   makes should name the credential that was asked for, not the one that was not.
   if (input.delegation === undefined) return { accountCode, apiKey: input.apiKey ?? "" };
   const delegation =
@@ -143,7 +143,7 @@ export function openersOn(opened: Opened): Openers {
     list: () => onAccount(opened, async (_held, access) => (await listOpeners(access)).openers),
     addWallet: (input: WalletInput) => onAccount(opened, (held, access) => addWallet(access, held.code, openerOf(input))),
     remove: (locator: string) => onAccount(opened, (_held, access) => removeWallet(access, locator)),
-    // ⚠ NO CODE IS BORROWED AND NO CREDENTIAL IS SENT: the locator is the whole of what this door
+    // No code is borrowed and no credential is sent: the locator is the whole of what this door
     //   takes. It is still refused on a managed root, because what it exports is one road into
     //   somebody's account and a business's store is not where that decision belongs.
     exportSlot: async (locator: string) => {
@@ -156,7 +156,7 @@ export function openersOn(opened: Opened): Openers {
 /**
  * One verb: refused, then the code borrowed once, then the proof built for that one run.
  *
- * ⛔ THE REFUSAL COMES BEFORE THE BORROW. A managed root opened and only then told "not here" would
+ * The refusal comes before the borrow. A managed root opened and only then told "not here" would
  *    have had a business's sealed store opened for nothing — the one cost this package counts.
  */
 async function onAccount<T>(opened: Opened, body: (held: Held, access: OpenerAccess) => Promise<T>): Promise<T> {
@@ -176,7 +176,7 @@ function openerOf(input: WalletInput): WalletOpener {
 
 /** Where to talk, the credential, and the account code's proof for this one run. */
 async function reach(held: Held): Promise<OpenerAccess> {
-  // ⚠ `registrationProofOf` IS WHERE THIS VALUE IS DERIVED, and it is not only about registering:
+  // `registrationProofOf` is where this value is derived, and it is not only about registering:
   //   `authSecret` is the 32 bytes every sign-in sends and the same bytes the proof header carries.
   return { server: held.server, apiKey: held.bearer, accountProof: (await registrationProofOf(held.code)).authSecret };
 }

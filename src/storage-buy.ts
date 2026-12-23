@@ -1,12 +1,12 @@
 // `nmts.buyStorage({ sizeBytes, epochs })` — buying a storage resource with no file, beside
 // `splitStorage`, `mergeStorage` and `transferStorage`. **It spends WAL and SUI.**
 //
-// ⛔ WHY (spec 2026-09-20 Deponejo · gap B2). A business that keeps one large resource and cuts a
+// WHY (spec 2026-09-20 Deponejo · gap B2). A business that keeps one large resource and cuts a
 //    piece off it for each customer had no way to buy that resource through NMTS: storage was only
 //    bought inside an upload. This is the CLI's `nmts wallet storage buy`, the same function
 //    (`buyStorage` in the CLI's `storage-control/buy.ts`), with the terminal taken off.
 //
-// ⛔ THE PAYER IS THE RESHAPING VERBS' PAYER: the account's own wallet, or `pay: { signer }`, whose
+// The payer is the reshaping verbs' payer: the account's own wallet, or `pay: { signer }`, whose
 //    address then receives the resource. A delegation token must carry `storage_spend` — buying is
 //    spending — and that is read from the token before anything is priced or signed.
 
@@ -22,7 +22,7 @@ import { refuseWithoutSpendScope, type StorageWallet } from "./storage.ts";
 export interface BuyStorageOptions extends PayerOptions {
   /**
    * The resource's size in bytes AFTER the network's encoding — the unit `storage()` lists and
-   * `splitStorage` cuts by. ⚠ Not a file's size: a file needs more once encoded.
+   * `splitStorage` cuts by. Not a file's size: a file needs more once encoded.
    */
   sizeBytes: number;
   /** Storage-network epochs from the current one. Default 2. */
@@ -43,7 +43,7 @@ export type BuyStorageReview = Bought & {
   dryRun: true;
   /** WAL it would spend, in FROST. */
   wal: string;
-  /** The chain fee the dry run measured, in MIST. ⛔ NULL WHEN UNMEASURED, never 0. */
+  /** The chain fee the dry run measured, in MIST. Null when unmeasured, never 0. */
   sui: string | null;
   wallet: StorageWallet;
   /** Set when the wallet is known to be short: both numbers. A real call throws instead of signing. */
@@ -58,7 +58,7 @@ export type BuyStorageResult = Bought & {
   wal: string;
 };
 
-/** ⚠ SEAMS, NOT OPTIONS — a test hands in the chain and the signature. */
+/** Seams, not options — a test hands in the chain and the signature. */
 export interface BuyStorageSeams {
   reads?: BuySeams["reads"];
   signStorage?: BuySeams["sign"];

@@ -1,10 +1,10 @@
 // `put(file, { tier: "heavy" })`: which options reach which payer, and that every payer works
 // whoever holds the NMTS key.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT, as `put.test.ts` does: a Heavy payer that worked for the key
+// Every test runs through every root, as `put.test.ts` does: a Heavy payer that worked for the key
 //    in this process and not for a business's sealed store would be a feature one key holder lacks.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No order opens and no storage company is reached: dry runs stop before
+// What they do not prove. No order opens and no storage company is reached: dry runs stop before
 //   either, and the one real run pays through a fake Synapse SDK. What the order runner and the
 //   Synapse road do with real answers is held in the command-line package's `put-heavy.test.ts`.
 
@@ -88,7 +88,7 @@ for (const { name, root } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ an option the tier or payer would ignore is refused before the key is opened`, async () => {
+  test(`[${name}] an option the tier or payer would ignore is refused before the key is opened`, async () => {
     await withSandbox(drive, `sdk-heavy-refuse-${name}`, async (code) => {
       const bytes = { name: "h.txt", bytes: BYTES };
       const nmts = client(code);
@@ -104,7 +104,7 @@ for (const { name, root } of rootsUnderTest()) {
       await assert.rejects(nmts.put(bytes, heavyWithThumbnail), refused(/thumbnail/));
       await assert.rejects(nmts.put(bytes, { tier: "heavy", pay: "wallet", copies: 3 }), refused(/copies/));
       await assert.rejects(nmts.put(bytes, { tier: "heavy", evmWallet: 1 }), refused(/evmWallet/));
-      // ⚠ The two casts below are a JavaScript caller's values, which the types refuse at compile
+      // The two casts below are a JavaScript caller's values, which the types refuse at compile
       //   time; what is tested is that the running code refuses them too.
       await assert.rejects(nmts.put(bytes, { tier: "fast" as "heavy" }), refused(/"standard" or "heavy"/));
       await assert.rejects(nmts.put(bytes, standardWithEvm), refused(/EVM account/));

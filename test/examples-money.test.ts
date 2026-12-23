@@ -2,7 +2,7 @@
 // Monero digest login, and the ledger's arithmetic. The parts that talk to a chain ran on testnet
 // (plan 2026-11-10 §1.5); these are the parts a mistake in would be silent.
 //
-// ⚠ STRIPE AND BTCPAY PUBLISH NO TEST VECTORS. Their headers are made here by the recipe each
+// Stripe and BTCPay publish no test vectors. Their headers are made here by the recipe each
 //   documents (Stripe: HMAC-SHA256 of `${t}.${body}`; BTCPay: `sha256=` + HMAC-SHA256 of the body),
 //   which is what Stripe's own library does in `generateTestHeaderString`. What is held is the
 //   refusals: a changed body, a wrong secret, an old timestamp, a downgraded scheme. The digest

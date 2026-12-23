@@ -1,18 +1,18 @@
 // Turning a root and the two address options into an opened account: who it is, which server,
 // which network.
 //
-// ⛔ NOTHING HERE READS THE ENVIRONMENT OR ASKS A PERSON. The command-line tool's session module
+// Nothing here reads the environment or asks a person. The command-line tool's session module
 //    does both, because a terminal is where a person is; a library runs inside somebody else's
 //    server, where a prompt hangs and an environment read is a decision the caller did not make.
 //    `env.ts` is the one place this package reads the environment, and only when asked to.
 //
-// ⛔ THE CODE IS BORROWED, NOT HELD. `Opened` carries the ROOT, not the key, so nothing below this
+// The code is borrowed, not held. `Opened` carries the ROOT, not the key, so nothing below this
 //    line changes when the key moves from a person's device to a business's sealed store.
 //    `withAccount` is the one door through which a verb borrows it, which is why "one call, one
 //    opening" is a number a test can read off a managed root — and why nothing this package keeps
 //    between calls can hold a code.
 //
-// ⛔ THE ACCOUNT CODE IS HELD, NOT COPIED, for the length of the work. It is the only key to the
+// The account code is held, not copied, for the length of the work. It is the only key to the
 //    account. Every derivation below takes it, uses the bytes it needs, and wipes the rest before
 //    returning — the same discipline the command-line tool keeps, for the same reason: a live copy
 //    of the derived buffer is a live copy of the account.
@@ -47,11 +47,11 @@ export interface Opened {
   /**
    * What goes in the one header the server reads: an API key, or a delegation token.
    *
-   * ⛔ NAMED FOR WHAT IT IS RATHER THAN FOR ONE OF THE TWO. Everything under this line hands it
+   * Named for what it is rather than for one of the two. Everything under this line hands it
    *    straight to a request, and a field called `apiKey` carrying a delegation token is how a
    *    reader comes to believe a delegated client cannot do something it can.
    *
-   * ⚠ FOR A `DelegationSource` IT IS A STAND-IN, not a token: the request layer asks the source for
+   * For a `DelegationSource` it is a stand-in, not a token: the request layer asks the source for
    *   the current token each time it sends one (`bearerSource` in the command-line package's api).
    */
   readonly bearer: string;
@@ -62,7 +62,7 @@ export interface Opened {
 /**
  * Forgets a client's delegation source once nothing can reach its opened account any more.
  *
- * ⛔ AND NOTHING IS FORGOTTEN IN THE MIDDLE OF A CALL. The stand-in travels as a string, which holds
+ * And nothing is forgotten in the middle of a call. The stand-in travels as a string, which holds
  *    nothing alive, so a client dropped while its upload is still running would otherwise lose its
  *    source between two requests. `withAccount` — the one door every verb goes through — holds the
  *    opened account in `inUse` until the verb returns.
@@ -96,7 +96,7 @@ export interface Held {
  */
 export function openAccount(root: Root, options: ServerOptions = {}): Opened {
   const identity = root.identity;
-  // ⚠ A source is only asked when a request leaves, so there is nothing to check here beyond that
+  // A source is only asked when a request leaves, so there is nothing to check here beyond that
   //   it is one; what it answers is checked every time it is asked.
   if (identity.kind === "delegation" && typeof identity.token === "function") {
     const server = resolveServer(options.server);
@@ -122,10 +122,10 @@ export function openAccount(root: Root, options: ServerOptions = {}): Opened {
 /**
  * Borrow the account's code for the length of `body`, and work out the account it names.
  *
- * ⛔ ONE CALL, ONE BORROW. Every verb in this package wraps the whole of itself in this, so a
+ * One call, one borrow. Every verb in this package wraps the whole of itself in this, so a
  *    managed root is asked to open its sealed code exactly once however many requests the verb makes.
  *
- * ⛔ THE ACCOUNT ID IS DERIVED HERE RATHER THAN KEPT, because deriving it is the only check there
+ * The account ID is derived here rather than kept, because deriving it is the only check there
  *    is that a code is one: nothing about a string says which account it opens until the engine has
  *    parsed it. It is a pure function of the code, and the code is only here.
  */

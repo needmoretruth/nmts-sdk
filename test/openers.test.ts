@@ -1,12 +1,12 @@
 // Wallet sign-in through every root — and the one root it refuses by name.
 //
-// ⛔ EVERY VERB THROUGH EVERY ROOT is the key-holder law, and openers are where it has a boundary
+// Every verb through every root is the key-holder law, and openers are where it has a boundary
 //    written INTO it: a person's own wallet is a road to a key this process holds, and a managed
 //    root's key is held by a business whose sealed store is already that road. So the registry's
 //    third row runs the round trip and the managed row proves the refusal — which is the law being
 //    kept rather than broken, and is the reason that refusal has a name a program can branch on.
 //
-// ⛔ AND THE PROOF IS READ OFF THE WIRE. The three account doors refuse a credential that arrives
+// And the proof is read off the wire. The three account doors refuse a credential that arrives
 //    without the account code's own proof, whichever root it came from; the fake refuses it the
 //    same way, so a verb that forgot it fails here.
 
@@ -23,7 +23,7 @@ before(async () => {
 });
 after(() => drive.close());
 
-/** ⚠ The wallet is the command-line package's fixture: a real keypair, signing real bytes. */
+/** The wallet is the command-line package's fixture: a real keypair, signing real bytes. */
 const wallet = testWallet;
 
 for (const { name, root, opens } of rootsUnderTest()) {
@@ -46,7 +46,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
             return true;
           });
         }
-        // ⛔ NOTHING WAS OPENED AND NOTHING WAS SENT. A business's sealed store opened for a call
+        // Nothing was opened and nothing was sent. A business's sealed store opened for a call
         //    that was never going to happen is the cost this package counts.
         assert.equal(opens(), 0, "the managed store was opened for a refused call");
         assert.deepEqual(openerState.calls, [], "a refused call reached the server");
@@ -66,7 +66,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
 
       assert.deepEqual((await nmts.openers.list()).map((o) => [o.locator, o.kind]), [[attached.locator, "wallet"]]);
 
-      // ⛔ THE WHOLE POINT, READ BACK THROUGH THE PUBLIC DOOR: the same wallet, and no code typed.
+      // The whole point, read back through the public door: the same wallet, and no code typed.
       const opened = await Nmts.fromWallet({ ...signer, apiKey: KEY, server: drive.base, network: "testnet" });
       assert.deepEqual(await opened.account(), await nmts.account());
 
@@ -96,7 +96,7 @@ test("a client made from a wallet speaks with whichever credential it was given"
     assert.ok(asked?.bearer?.startsWith("nmts_dt1_"), "the attach did not travel under the delegation token");
     assert.ok(asked.proof, "the attach travelled without the account code's proof");
 
-    // ⛔ AND A CLIENT MADE FROM THAT WALLET CARRIES THE TOKEN IT WAS HANDED, not the account's key:
+    // And a client made from that wallet carries the token it was handed, not the account's key:
     //    which credential the server answers to is the caller's decision, as it is everywhere else.
     const token = delegated.root({ accountCode: code, apiKey: KEY }).identity;
     assert.equal(token.kind, "delegation");
@@ -108,7 +108,7 @@ test("a client made from a wallet speaks with whichever credential it was given"
     });
     assert.deepEqual(await opened.account(), await nmts.account());
 
-    // ⛔ ON A DEVICE THAT HAS NEVER SEEN THIS ACCOUNT the page cannot name the user a token is for
+    // On a device that has never seen this account the page cannot name the user a token is for
     //    until the wallet has opened the account — so the token may be a function of that id.
     const askedFor: string[] = [];
     const late = await Nmts.fromWallet({

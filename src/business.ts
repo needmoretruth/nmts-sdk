@@ -1,19 +1,19 @@
 // The business side of the Platform: the doors a business's own server knocks on, and the tokens
 // it mints for its users.
 //
-// ⛔ NO ROOT AND NO ACCOUNT CODE. Everything else in this package is about ONE account's key; this
+// No root and no account code. Everything else in this package is about ONE account's key; this
 //    is about a business's SIGNING key, which opens no file and derives no wallet. Two different
 //    secrets doing two different jobs, and nothing here can reach the other one.
 //
-// ⛔ THE PRIVATE KEY NEVER TRAVELS AND NEVER REACHES A REFUSAL. What goes out is a signature over
+// The private key never travels and never reaches a refusal. What goes out is a signature over
 //    the request being made — its moment, method, path and body — so a captured request cannot be
 //    replayed as a different one, and the server holds only the public half.
 //
-// ⛔ THE SIGNATURE IS OVER THE BYTES THAT ARE SENT. The body is turned into JSON once and both
+// The signature is over the bytes that are sent. The body is turned into JSON once and both
 //    signed and sent: signing one encoding and sending another would be a request refused for a
 //    reason nobody could find from either side.
 //
-// ⚠ WHAT IS NOT HERE: registering the business. Attaching a standing credential to an account is
+// What is not here: registering the business. Attaching a standing credential to an account is
 //   not a decision a program makes on its own — it happens in a browser, with a person signed in,
 //   and everything here needs it to have happened already.
 
@@ -63,7 +63,7 @@ export interface BusinessInfo {
   /**
    * When the registered key was last replaced, ISO 8601 UTC — null if it never was.
    *
-   * ⚠ NULL ALSO WHEN THE SERVER IS OLDER THAN THE FIELD, and the two cannot be told apart from
+   * Null also when the server is older than the field, and the two cannot be told apart from
    *   here. Neither answer means a rotation happened, which is what a caller reads it for.
    */
   keyChangedAt: string | null;
@@ -81,7 +81,7 @@ export interface RegisteredUser {
   /**
    * The account's NMTS key — present ONLY when this call made it.
    *
-   * ⛔ THE ONLY COPY THAT WILL EVER EXIST. The server keeps a verifier of a value derived from it
+   * The only copy that will ever exist. The server keeps a verifier of a value derived from it
    *    and nothing else, so seal it before doing anything else: an account whose code is lost is
    *    one nobody — not its owner, not the business, not NMTS — can ever open again.
    */
@@ -160,7 +160,7 @@ export interface Business extends PublicCodeDoor {
   /**
    * Replace the registered key.
    *
-   * ⛔ EVERY LIVE TOKEN THE OLD KEY SIGNED DIES HERE, and that is the point rather than a side
+   * Every live token the old key signed dies here, and that is the point rather than a side
    *    effect: the server verifies against the current key and keeps no history, so this is the
    *    one act that withdraws every token at once — what a business does the hour it finds a leak.
    */
@@ -178,12 +178,12 @@ export interface EmbeddedRegistration extends BusinessOptions {
 /**
  * The business's own client.
  *
- * ⛔ IT DOES NO WORK UNTIL IT IS CALLED, exactly as `Nmts` does none: making one is free, and a
+ * It does no work until it is called, exactly as `Nmts` does none: making one is free, and a
  *    key that is not one fails on the first call, where a caller can act on it.
  *
- * ⛔ AND IT REFUSES IN A PAGE, BY NAME. A business's signing key in a page is that key handed to
+ * And it refuses in a page, by name. A business's signing key in a page is that key handed to
  *    everyone who opens it; what a page holds is a delegation token signed on the business's own
- *    machine. ⚠ The check moved here from `Nmts.business()` on 2026-09-20 — that file is at the
+ *    machine. The check moved here from `Nmts.business()` on 2026-09-20 — that file is at the
  *    length gate — and a rule that lives beside the thing it guards cannot be left behind by a
  *    second caller.
  */
@@ -202,10 +202,10 @@ export function businessClient(credentials: BusinessCredentials & BusinessOption
   /**
    * One signed request. The body is turned into JSON once, and that is what is signed.
    *
-   * ⛔ `path` CARRIES ITS QUERY STRING, AND THE ONE STRING IS BOTH SIGNED AND SENT. A signature over
+   * `path` carries its query string, and the one string is both signed and sent. A signature over
    *    the path alone would let whoever carries the request change which page it asks for.
    *
-   * ⛔ EVERY ATTEMPT IS SIGNED AFRESH (2026-09-24). The server takes a signature once, and one that
+   * Every attempt is signed afresh (2026-09-24). The server takes a signature once, and one that
    *    reached a door is spent whatever the answer was — so `request`'s own retry of a read, which
    *    sends the same bearer again, came back 409 `BUSINESS_REQUEST_REPLAYED` after a 5xx or an
    *    answer that never arrived. `request` is asked for one attempt, and a read is repeated here.
@@ -215,7 +215,7 @@ export function businessClient(credentials: BusinessCredentials & BusinessOption
     const bytes = new TextEncoder().encode(body === undefined ? "" : JSON.stringify(body));
     const once = async (): Promise<unknown> => {
       const token = signBusinessRequest({ accountId, privateKey, method, path, body: bytes });
-      // ⚠ `body`, not its text: the request serialises the same value again — one object, one
+      // `body`, not its text: the request serialises the same value again — one object, one
       //   encoder, one process, the same bytes. Handing over the string would send a JSON string
       //   instead of the object the server parses.
       return await request(server, path, { method, token, retryBudgetMs: 0, ...(body === undefined ? {} : { body }) });
@@ -240,7 +240,7 @@ export function businessClient(credentials: BusinessCredentials & BusinessOption
       const code = of?.accountCode ?? (await newAccountCode());
       const proof = await registrationProofOf(code);
       const made = readUser(await signed("POST", "/p1/users", { account_id: proof.accountId, auth_secret: proof.authSecret }));
-      // ⛔ ANSWERED ONLY WHEN THIS CALL MADE IT. Handing back a code the caller already had would
+      // Answered only when this call made it. Handing back a code the caller already had would
       //    put a second copy of it somewhere the caller did not choose.
       return of === undefined ? { ...made, accountCode: code } : made;
     },
@@ -264,7 +264,7 @@ export function businessClient(credentials: BusinessCredentials & BusinessOption
     },
 
     async rotateKey(newPrivateKey: string): Promise<void> {
-      // ⛔ BOTH HALVES IN ONE HAND. The request is signed by the OLD key and carries a proof made
+      // Both halves in one hand. The request is signed by the OLD key and carries a proof made
       //    by the NEW one over the old public key, so neither key alone can move a business.
       await signed("PUT", "/p1/business/key", {
         pubkey: businessPublicKey(newPrivateKey),
@@ -278,7 +278,7 @@ export function businessClient(credentials: BusinessCredentials & BusinessOption
 /**
  * A device holding a `register` token makes its own account.
  *
- * ⛔ THE CODE STAYS ON THE DEVICE. What is sent is the pair every account door has always taken —
+ * The code stays on the device. What is sent is the pair every account door has always taken —
  *    the id the server knows the account by, and the one-way value it stores a verifier of — and
  *    the token the business signed is what says this account may be made at all. The business
  *    never sees the code, which is what makes this the form where the person holds their own key.
@@ -318,7 +318,7 @@ function readRow(row: unknown): ListedUser {
 /**
  * `?after=…&limit=…`, in that order, or nothing.
  *
- * ⛔ A LIMIT THE SERVER WOULD REFUSE IS REFUSED HERE, before a signature is spent on it. A number
+ * A limit the server would refuse is refused here, before a signature is spent on it. A number
  *    rounded into range instead would be a page the caller did not ask for.
  */
 function pageQuery(order: UserPageOrder): string {
@@ -336,7 +336,7 @@ function pageQuery(order: UserPageOrder): string {
 }
 
 /**
- * How long to wait before signing a read again, or null to throw. ⚠ The failures `request` repeats —
+ * How long to wait before signing a read again, or null to throw. The failures `request` repeats —
  * 408, 429, a 5xx, a server not reached — and no others: a refusal is an answer. Four attempts, 1 s,
  * 2 s, 4 s apart (longer if the server says so, up to 20 s), plus up to a second of jitter.
  */
@@ -352,7 +352,7 @@ function readUserPage(answer: unknown): UserPage {
   const rows = field(answer, "users");
   if (!Array.isArray(rows)) throw unreadable("users");
   const next = field(answer, "next");
-  // ⚠ ABSENT IS NOT "THE LAST PAGE". Read that way, an answer missing the field would end a walk
+  // Absent is not "the last page". Read that way, an answer missing the field would end a walk
   //   through every account partway, and it would look like a finished one.
   if (next !== null && typeof next !== "string") throw unreadable("next");
   return { users: rows.map(readRow), next };
@@ -389,7 +389,7 @@ function count(from: unknown, name: string): number {
 /**
  * The server answered something this version cannot read.
  *
- * ⚠ THE FIELD NAME AND NOT THE VALUE. An answer in the wrong shape may have come from something in
+ * The field name and not the value. An answer in the wrong shape may have come from something in
  *   front of the server, and whatever it carried is not ours to repeat into a caller's log.
  */
 function unreadable(name: string): NmtsError {

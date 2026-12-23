@@ -1,12 +1,12 @@
 // The three things this package can only do where there are files, and the one register that
 // holds them.
 //
-// ⛔ A REGISTER, NOT A BRANCH, for the same reason the command-line package's host is one: the
+// A register, not a branch, for the same reason the command-line package's host is one: the
 //    modules that need these run in both runtimes and must not each decide which they are in.
 //    The Node entry point fills this in on the way past; the browser entry does not, and the
 //    three verbs that would have used it refuse by name instead of failing somewhere deeper.
 //
-// ⛔ AND IT IS WHAT KEEPS `node:fs` OUT OF A PAGE'S BUNDLE. `nmts.ts`, `get.ts` and `env.ts` are
+// And it is what keeps `node:fs` out of a page's bundle. `nmts.ts`, `get.ts` and `env.ts` are
 //    imported by both entry points; a plain import of a path reader in any of them would drag
 //    Node's filesystem into every bundle built from `/browser`, where it cannot be resolved at all.
 

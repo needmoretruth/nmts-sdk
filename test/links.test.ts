@@ -1,7 +1,7 @@
 // `makeLink()` · `listLinks()` · `revokeLink()` · `Nmts.openLink()` against the fake drive and a fake
 // aggregator: the wire and the crypto, through every root.
 //
-// ⛔ THE PROPERTIES WORTH THE HARNESS: the secret is in the returned link and in no request; the
+// The properties worth the harness: the secret is in the returned link and in no request; the
 //    owner lists the same link again from the sealed copy; opening needs no credential and asks
 //    for the token only; a hidden name still brings the file back at its real length; and a cut
 //    link is refused.

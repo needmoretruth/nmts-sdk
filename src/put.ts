@@ -3,20 +3,20 @@
 // wallet — is `put-wallet.ts`; everything else about an upload is the same on both, and the answers
 // both rails give live here because `put()` returns one of them and a caller reads them as one shape.
 //
-// ⛔ THE ONLY THING IN THIS PACKAGE THAT SPENDS, WITH ITS OTHER RAIL. Credits are storage a donation
+// The only thing in this package that spends, with its other rail. Credits are storage a donation
 //    pool has already paid the network for. Neither rail's money comes back. There is no agreement
 //    step here as there is in the command-line tool — a library has nobody to ask — so calling `put`
 //    IS the agreement, and the README says so before it says how.
 //
-// ⛔ THE PLAINTEXT NEVER LEAVES THIS PROCESS. What goes to the storage network is the sealed
+// The plaintext never leaves this process. What goes to the storage network is the sealed
 //    stream; what goes to the server is its length and a name that is itself inside the sealed
 //    list. The machinery that keeps a half-finished upload from becoming money that bought nothing
 //    is the command-line tool's own (`uploadFile`); this file only wires it.
 //
-// ⛔ THE RAIL IS A PARAMETER. The server and the relay are handed in, so a test drives this exact
+// The rail is a parameter. The server and the relay are handed in, so a test drives this exact
 //    code against fakes rather than a second copy of the order that decides when money moves.
 //
-// ⛔ NO SPENDING LEDGER. The command-line tool holds one, because a ledger counts what one machine
+// No spending ledger. The command-line tool holds one, because a ledger counts what one machine
 //    signed under one agreement. A library that kept one would be deciding for a caller who never
 //    asked it to.
 
@@ -77,14 +77,14 @@ export interface PutOptions {
    * `pay: { signer }` is somebody's OWN wallet, and it costs three things — said here because this
    * is where it is chosen:
    *
-   * ⛔ EVERY TRANSACTION ASKS THAT WALLET TO SIGN. Nothing is approved silently or automatically and
+   * Every transaction asks that wallet to sign. Nothing is approved silently or automatically and
    *    nothing can be batched: one part of a file is two signatures, registering and certifying, so
    *    a four-part file asks eight times. The parts are NOT uploaded in parallel either — a wallet
    *    is asked one transaction at a time, in order.
-   * ⛔ A FILE PAID FOR THIS WAY IS NOT FOUND FROM THE NMTS KEY ALONE. The storage belongs to that
+   * A file paid for this way is not found from the NMTS key alone. The storage belongs to that
    *    wallet's address, so recovering the account needs the ADDRESS as well as the key to find what
    *    was stored; storage the account's own wallet paid for comes out of the key itself.
-   * ⛔ WHAT THIS WALLET PAID FOR, THIS WALLET EXTENDS AND RESHAPES. `extend()` and the three storage
+   * What this wallet paid for, this wallet extends and reshapes. `extend()` and the three storage
    *    verbs have to be signed by the address that bought the storage — the chain lets nobody else
    *    touch it — so they take the same `pay`. `erase({ releaseStorage: true })` destroys only what
    *    credits bought; storage a wallet bought stays on the network until its term ends.
@@ -95,7 +95,7 @@ export interface PutOptions {
    * pays from. Naming one here is for this upload alone and writes nothing —
    * `setActiveWallet()` is how an account changes which wallet pays.
    *
-   * ⛔ NOT WITH `pay: { signer }`, which names a wallet this key does not derive. Two payers in one
+   * Not with `pay: { signer }`, which names a wallet this key does not derive. Two payers in one
    *    call is a mistake rather than a preference, so it is refused.
    */
   wallet?: number | undefined;
@@ -253,7 +253,7 @@ export function requireName(name: string): void {
 }
 
 /**
- * ⛔ AN OPTION THAT WOULD BE IGNORED IS A REFUSAL, not a shrug. `epochs` and `storage` buy a term
+ * An Option that would be ignored is a refusal, not a shrug. `epochs` and `storage` buy a term
  *    and a resource on the chain, and `wallet` says which wallet signs for them; credits buy a
  *    fixed term from the treasury, hold no resource and are signed for by nobody, so a caller who
  *    asked for any of the three and paid with credits did not get what they asked for.
@@ -292,10 +292,10 @@ export async function putSource(
   const collision = collisionOf(options.onCollision);
   const destination = destinationOf(options.to);
   const partSize = options.partSize ?? DEFAULT_PART_BYTES;
-  // ⛔ THE REFUSALS ABOVE COST NO KEY. Everything from here needs the account's code, and this is
+  // The refusals above cost no key. Everything from here needs the account's code, and this is
   //    the one place this call borrows it — whoever holds it, and however many requests follow.
   return withAccount(opened, async (held) => {
-    // ⛔ THE LIST IS READ BEFORE THE PRICE IS QUOTED. The rounding rule that hides a file's true size
+    // The list is read before the price is quoted. The rounding rule that hides a file's true size
     //    lives in the sealed list, it changes how many bytes are stored, and so it changes the price.
     //    And it is read before anything is sealed or paid for, so a destination that does not exist
     //    stops the upload while there is still nothing to lose.
@@ -303,7 +303,7 @@ export async function putSource(
     const parentId = folderIdFor(options.to, entries, "Nothing was sent and nothing was charged.");
     const { plan, sealedBytes, credits } = planAndPrice(source.size, partSize, rule);
     if (options.dryRun === true) {
-      // ⛔ Nothing above this line spent anything and nothing below it runs. The price is arithmetic
+      // Nothing above this line spent anything and nothing below it runs. The price is arithmetic
       //    on the file's size and the account's rounding rule — the same arithmetic the server does.
       return { dryRun: true, paid: "credits", name, path: pathOf(destination, name), bytes: source.size, sealedBytes, parts: plan.length, credits };
     }
@@ -329,7 +329,7 @@ export async function putSource(
     );
 
     const now = Date.now();
-    // ⛔ FROM `result.entry`, NOT FROM THIS CALL. The key that opens the stored bytes is the key they
+    // From `result.entry`, not from this call. The key that opens the stored bytes is the key they
     //    were sealed with, which on a resume belongs to the call that sealed them.
     const added = await addEntry({
       server: held.server,
@@ -350,9 +350,9 @@ export async function putSource(
         ...(options.thumbOf === undefined ? {} : { thumbOf: options.thumbOf }),
       },
     });
-    // ⛔ ONLY NOW, AND EVERY PART. Until the entry is in the list the file is paid for and invisible,
+    // Only now, and every part. Until the entry is in the list the file is paid for and invisible,
     //    and the records are what let a second call finish the job without spending again.
-    // ⛔ AWAITED, the parts from the last to the first before the file's own (`forgetUpload` says why).
+    // AWAITED, the parts from the last to the first before the file's own (`forgetUpload` says why).
     await forgetUpload(result.fileKey, result.parts);
     // An overwritten file goes to the trash only once the new one is in the list, never before.
     if (added.replaced) await setTrashed(held.server, held.bearer, added.replaced.id, true);
@@ -377,7 +377,7 @@ export async function putSource(
 /**
  * A file path's own name, for `put("/tmp/x/report.pdf")`.
  *
- * ⚠ BOTH SEPARATORS, because a path typed on Windows uses one this package would otherwise carry
+ * Both separators, because a path typed on Windows uses one this package would otherwise carry
  *   into the account as part of the name. `node:path` is not imported for it: this module is one
  *   of the ones a browser loads, and a path is the one input a browser never has.
  */
@@ -389,7 +389,7 @@ export function nameOf(localPath: string): string {
 /**
  * What `put()` takes.
  *
- * ⛔ THE PATH IS NODE'S AND THE `Blob` IS EVERYBODY'S. A page has no file paths, so the browser
+ * The path is node's and the `Blob` is everybody's. A page has no file paths, so the browser
  *    entry's `PutInput` has no `string` in it and a path there is refused rather than read as a
  *    name. Bytes and a `Blob` work in both — Node has had `Blob` since 18 — so a program that
  *    already holds either hands it over the same way whichever side it is running on.

@@ -1,12 +1,12 @@
 // `pay: { signer }` — paying for storage with a wallet this package holds no key to.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. The one thing that decides whether this rail is safe is WHICH
+// What these are written to catch. The one thing that decides whether this rail is safe is WHICH
 //    ADDRESS the price is measured against: a run that quoted the wallet this NMTS key derives and
 //    then asked somebody's extension to sign would refuse every upload a funded extension could
 //    afford, and would tell a short wallet to send coins to an address its owner has never seen. So
 //    every test below reads the address out of the review and holds it against both wallets.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No transaction is built, signed or submitted here. What one wallet is
+// What they do not prove. No transaction is built, signed or submitted here. What one wallet is
 //   asked for, what is submitted, and what happens when it declines are held in the command-line
 //   package's `wallet-sign-external.test.ts`, where the chain is a fake and the wallet is a
 //   function; whether a real wallet signs what a real node accepts cannot be known without
@@ -64,11 +64,11 @@ for (const { name, root, opens } of rootsUnderTest()) {
   const account = (code: string): Opened =>
     openAccount(root({ accountCode: code, apiKey: KEY }), { server: drive.base, network: "testnet" });
 
-  test(`[${name}] ⛔ a signer's own address is what the price, the balances and the review name`, async () => {
+  test(`[${name}] a signer's own address is what the price, the balances and the review name`, async () => {
     await withSandbox(drive, `sdk-put-signer-dry-${name}`, async (code) => {
       await drive.serve(code, []);
       const signer = signerThat();
-      // ⛔ NO SIGNING SEAM AND NO CHAIN. A dry run on this rail asks nothing of the wallet and does
+      // No signing seam and no chain. A dry run on this rail asks nothing of the wallet and does
       //    not even load the module that could: what it needs is the price of the wallet it names.
       const review = await putSourceWithWallet(
         account(code),
@@ -140,7 +140,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ two payers in one call, and an address that is not one, are refused before the key is taken out`, async () => {
+  test(`[${name}] two payers in one call, and an address that is not one, are refused before the key is taken out`, async () => {
     await withSandbox(drive, `sdk-put-signer-refuse-${name}`, async (code) => {
       await drive.serve(code, []);
       const opened = account(code);
@@ -173,7 +173,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
         assert.match(failure.message, /^PAYER_ADDRESS: /);
         assert.equal(failure.exitCode, 2);
       }
-      // ⛔ REFUSED BEFORE ANYTHING WAS OPENED, so a business's sealed store was not unsealed for a
+      // Refused before anything was opened, so a business's sealed store was not unsealed for a
       //    call that was never going to run.
       assert.equal(opens(), 0, "a call with no payer to speak of took the key out");
     });
@@ -193,7 +193,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       );
       assert.equal(review.dryRun, true, "a dry run bought storage");
       if (!review.dryRun) return;
-      // ⛔ THE WALLET THAT PAID IS THE WALLET THAT EXTENDS. Pricing the account's own wallet here
+      // The wallet that paid is the wallet that extends. Pricing the account's own wallet here
       //    would read a balance nobody is going to spend from, and the blobs belong to the payer.
       assert.equal(review.wallet.address, PAYER, "an extension priced a wallet that holds no storage");
       assert.equal(sign.calls, 0, "a dry run reached the signer");

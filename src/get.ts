@@ -1,12 +1,12 @@
 // One file back out: fetched from the storage network, opened here, checked, then handed over.
 //
-// ⛔ IT REFUSES RATHER THAN RETURNS A HALF-RIGHT FILE. A wrong key, a part that will not open,
+// It refuses rather than returns a half-right file. A wrong key, a part that will not open,
 //    parts that do not add up, a whole-file hash that does not match — none of them produce
 //    bytes. That promise is kept by the sink: the bytes are delivered only on `commit`, after the
 //    whole file has been checked, and `abandon` leaves nothing behind. The command-line tool keeps
 //    the same promise with a temporary file and a rename; `fileSink` here is that same code.
 //
-// ⛔ THE IN-MEMORY FORM HAS A CEILING AND SAYS SO. `get()` returns a `Uint8Array`, which means the
+// The in-memory form has a ceiling and says so. `get()` returns a `Uint8Array`, which means the
 //    whole file is in this process at once. A file that would not fit is refused before a byte is
 //    fetched, and the refusal names `getTo()`, which streams to disk and has no ceiling.
 
@@ -38,7 +38,7 @@ export interface GetResult {
   /**
    * Whether the account had sealed a whole-file hash and it matched.
    *
-   * ⚠ False is not a failure: it means there was nothing to check against. Every part still
+   * False is not a failure: it means there was nothing to check against. Every part still
    *   opened under this account's key.
    */
   contentHashChecked: boolean;
@@ -47,7 +47,7 @@ export interface GetResult {
 /**
  * A sink that keeps the file in memory and hands it over once, after it is proved.
  *
- * ⛔ IT COPIES. The caller of `write` zeroes each run of plaintext as soon as the call resolves,
+ * It copies. The caller of `write` zeroes each run of plaintext as soon as the call resolves,
  *    so a sink that kept the reference would hold zeroes.
  */
 export function bytesSink(limit: number): { sink: PlaintextSink; take(): Uint8Array } {
@@ -111,7 +111,7 @@ export async function fetchInto(
   if (entry.kind !== KIND_FILE) {
     throw new NmtsError(`"${path}" is a folder.`, {
       exitCode: 4,
-      nextStep: "Nothing was fetched. get() takes one file at a time; list() shows what is in the folder.",
+      nextStep: "Nothing was fetched. get() takes one file at a time. List() shows what is in the folder.",
     });
   }
   if (entry.dekWrapped === undefined) {
@@ -169,7 +169,7 @@ export async function getBytes(
 /**
  * The file delivered to a sink the caller made, rather than held in memory.
  *
- * ⛔ THE SINK IS THE PARAMETER. Writing to a real file is Node's, and what makes the promise —
+ * The sink is the parameter. Writing to a real file is Node's, and what makes the promise —
  *    nothing appears under the name until the whole file is proved — is the sink's, not this
  *    function's. A page's sink keeps the same contract with whatever it delivers to.
  */

@@ -1,7 +1,7 @@
 // `nmts.sponsor(bytes, limits)` — the operator's side of an upload its wallet pays for: check the
 // transaction a customer's device built, and sign it as the sender only if it passes.
 //
-// ⛔ WHY (spec 2026-09-20 Deponejo · gap B · plan 2026-11-10 §1.3). A business that took its
+// WHY (spec 2026-09-20 Deponejo · gap B · plan 2026-11-10 §1.3). A business that took its
 //    customer's money however it likes — a card, Bitcoin, Monero — pays that customer's storage
 //    from its own wallet: the device calls `put(file, { pay: { signer } })` and the signer forwards
 //    each transaction here. On the chain the operator is the sender and nothing moves from the
@@ -9,7 +9,7 @@
 //    treasury work. NMTS neither converts nor holds anybody's coins, so that nothing here makes it
 //    an exchange or a custodian of other people's virtual assets.
 //
-// ⛔ CHECK, THEN SIGN, AND NOTHING ELSE. The operator is this account's paying wallet, the network
+// Check, then sign, and nothing else. The operator is this account's paying wallet, the network
 //    is this account's network, and the bytes go through `Nmts.checkSponsored`'s own judgement
 //    inside the one signing door that has it (`signSponsored`). A refusal throws
 //    `SPONSOR_REFUSED: <code>: <reason>` before a key is derived for signing. It does not submit:
@@ -41,7 +41,7 @@ export async function sponsorTransaction(
   seams: CheckSeams = {},
 ): Promise<Sponsored> {
   return withAccount(opened, async (held) => {
-    // ⛔ SIGNING HERE SPENDS THIS WALLET'S WAL AND SUI, so a delegated account needs `storage_spend`.
+    // Signing here spends this wallet's WAL and Sui, so a delegated account needs `storage_spend`.
     await refuseWithoutSpendScope(opened, "and a sponsored transaction spends from the wallet");
     const wallet = (await readList(held)).activeWallet;
     const operator = await walletAddress(held.code, wallet);

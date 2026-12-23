@@ -16,7 +16,7 @@
 // ledger; then the run itself, charged to the ledger file by file. `extendFor` extends only files
 // near their end and only storage this wallet holds, so run daily it keeps every paid file ahead.
 //
-// ⛔ NON-PAYMENT: mark the customer unpaid (`node ledger.mjs unpaid <customer>`). This job then skips
+// Non-payment: mark the customer unpaid (`node ledger.mjs unpaid <customer>`). This job then skips
 //    them before minting anything, and their files leave the storage network when the paid term
 //    ends. Erasing them sooner is a separate decision with its own confirmation —
 //    `nmts.erase(paths, { confirm: ERASE_CONFIRM })` — and nothing here does it.

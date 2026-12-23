@@ -55,7 +55,7 @@ test("values in the variables themselves are read when no file is named", async 
   });
 });
 
-test("⛔ a missing credential names the variables and never a value", async () => {
+test("a missing credential names the variables and never a value", async () => {
   await withEnv({ NMTS_ACCOUNT_CODE: "secret-code-value" }, async () => {
     assert.throws(
       () => Nmts.fromEnv(),

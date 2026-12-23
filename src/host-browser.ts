@@ -1,14 +1,14 @@
 // The browser host: the same five things the Node host answers, answered the way a page can.
 //
-// ⛔ THE ENGINE IS THE SAME BUILD. `@needmoretruth/nmts-cli/vendor/nmts-crypto/*` is the
+// The engine is the same build. `@needmoretruth/nmts-cli/vendor/nmts-crypto/*` is the
 //    WebAssembly the command-line tool loads off a disk and the browser app fetches over the
 //    network — one crate, one set of derivations. A second implementation of NCF-3 for pages is
 //    the one thing this package will not have.
 //
-// ⛔ STATE IS THE BROWSER'S STORE, AND IT DEGRADES OUT LOUD. `state-idb.ts` falls back to memory
+// State is the browser's store, and it degrades out loud. `state-idb.ts` falls back to memory
 //    when IndexedDB is missing or will not open, and `durable` says which it ended up as.
 //
-// ⛔ THERE IS NO ENVIRONMENT IN A PAGE. Every address the command-line tool would take from a
+// There is no environment in a page. Every address the command-line tool would take from a
 //    variable is a `Nmts` option here, and this host is where those options are answered — under
 //    the same names, so the module that asks has one way of asking wherever it runs.
 
@@ -40,7 +40,7 @@ let engine: CryptoGlue | null = null;
 /**
  * Load the engine once per page.
  *
- * ⛔ NO TYPE ASSERTION. What comes back from a dynamic import is `unknown`, and `crypto-surface.ts`
+ * No type assertion. What comes back from a dynamic import is `unknown`, and `crypto-surface.ts`
  *    is what narrows it — the same gate the Node load passes, so a build that renamed an export is
  *    named at load time in both runtimes rather than as "undefined is not a function" somewhere
  *    inside a derivation.
@@ -55,7 +55,7 @@ async function loadEngine(): Promise<CryptoGlue> {
         "engine, so there is nothing this package can do without one.",
     });
   }
-  // ⛔ A LITERAL SPECIFIER, so a bundler follows it and puts the glue in the page's bundle. It is
+  // A literal specifier, so a bundler follows it and puts the glue in the page's bundle. It is
   //    the same build the Node host loads off a disk; `web-globals.d.ts` declares its shape,
   //    because the file ships inside the installed command-line package rather than in this tree.
   const module: unknown = await import("@needmoretruth/nmts-cli/vendor/nmts-crypto/nmts_crypto_wasm.js");

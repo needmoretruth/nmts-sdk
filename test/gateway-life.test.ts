@@ -55,7 +55,7 @@ test("ListBuckets answers what bucketNames names, narrowed to the buckets the pa
   }
 });
 
-test("⛔ the clock `now` gives is the one a signature's age is judged by", async () => {
+test("the clock `now` gives is the one a signature's age is judged by", async () => {
   // Twenty minutes ahead is past the fifteen a signed request is accepted for, so a request signed
   // on the real clock is refused — which it would not be if the gateway read its own clock instead.
   const gateway = createS3Gateway({ credentials: [PAIR], bucket: () => null, now: () => Date.now() + 20 * 60_000 });
@@ -67,13 +67,13 @@ test("⛔ the clock `now` gives is the one a signature's age is judged by", asyn
   }
 });
 
-// ⛔ A LARGE UPLOAD TAKES LONGER THAN THE MINUTE A BUCKET IS REMEMBERED FOR. Re-asking whose bucket
+// A large upload takes longer than the minute a bucket is remembered for. Re-asking whose bucket
 //    this is must not hand the next piece to a staging that has never heard of the upload.
 test("an upload in pieces goes on after the bucket is asked about again, and ends when the answer is null", async () => {
   await withSandbox(drive(), "sdk-gateway-pieces", async (code) => {
     await drive().serve(code, []);
     const client = Nmts.device({ accountCode: code, apiKey: KEY, server: drive().base, network: "testnet" });
-    // ⚠ FROM THE REAL TIME, because this clock also judges how old each signature is — and two
+    // From the real time, because this clock also judges how old each signature is — and two
     //   minutes on is still inside the window a signed request is accepted for.
     let clock = Date.now();
     let served = true;
@@ -110,15 +110,17 @@ test("an upload in pieces goes on after the bucket is asked about again, and end
   });
 });
 
-// ⛔ PIECES OF AN UPLOAD ARE SOMEBODY'S PLAINTEXT. A staging folder left behind is that plaintext
+// Pieces of an upload are somebody's plaintext. A staging folder left behind is that plaintext
 //    left in a shared temporary directory, and a gateway that is started and stopped by a test
 //    suite or a deploy leaves one every time.
 test("close() takes the staging folder it made with it", async () => {
-  // ⚠ Found by what appeared rather than by a field on the gateway: where it stages is nothing a
+  // Found by what appeared rather than by a field on the gateway: where it stages is nothing a
   //   caller needs, so it is not on the interface.
   const before = new Set(readdirSync(tmpdir()));
   const gateway = createS3Gateway({ credentials: [PAIR], bucket: () => null });
-  const made = readdirSync(tmpdir()).filter((name) => !before.has(name) && name.startsWith("nmts-gateway-"));
+  // Only this process's folders: the other test files run beside this one and stage their own gateways under the same
+  // temporary directory, which made this count 2 in the 0.189.0 deploy gate (2026-11-12). The name carries the pid.
+  const made = readdirSync(tmpdir()).filter((name) => !before.has(name) && name.startsWith(`nmts-gateway-${process.pid}-`));
   assert.equal(made.length, 1, `making a gateway made ${made.length} folders under the temporary directory`);
   const staging = join(tmpdir(), made[0] ?? "");
   assert.ok(existsSync(staging), "the staging folder was not made");

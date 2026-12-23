@@ -1,17 +1,17 @@
 // Every wallet one NMTS key opens, and which of them pays for storage.
 //
-// ⛔ THE NUMBERS COME FROM THE KEY, SO THERE IS NOTHING TO CREATE AND NOTHING TO DELETE. One NMTS
+// The numbers come from the key, so there is nothing to create and nothing to delete. One NMTS
 //    key derives a wallet at every index (NCF-3 §1.3); "which of them exist" is not a list anybody
 //    keeps, so it is answered by WALKING — ask the chain about a number, then the next, and stop
 //    after twenty unused ones in a row. The walk itself is the command-line package's own
 //    (`discoverWallets`), so this library and `nmts wallet list` show one key the same wallets.
 //
-// ⛔ WHICH ONE PAYS IS THE ACCOUNT'S, NOT THIS PROCESS'S. It rides inside the sealed file list,
+// Which one pays is the account's, not this process's. It rides inside the sealed file list,
 //    where no server can read it, so a phone, a browser and a program built on this package all
 //    spend from the same address. Money leaving from one address on one device and another address
 //    on another is how a balance goes missing without anything failing.
 //
-// ⛔ AND IT IS REFUSED RATHER THAN GUESSED. When the list cannot be read this does not fall back to
+// And it is refused rather than guessed. When the list cannot be read this does not fall back to
 //    wallet 0: that would name one address in a price and sign with another, on an account whose
 //    owner may never have funded the first. "I do not know which wallet should pay" is an answer;
 //    wallet 0 is not. It is the command-line tool's rule (`wallet-pay-index.ts`), for money that
@@ -56,7 +56,7 @@ export interface ActiveWallet {
 }
 
 /**
- * What the walk asks a chain. ⚠ Seams, not options: no caller of `wallets()` reaches them, and a
+ * What the walk asks a chain. Seams, not options: no caller of `wallets()` reaches them, and a
  * test hands in a chain that answers from a table exactly as the command-line tool's own do.
  */
 export interface WalletReads {
@@ -67,7 +67,7 @@ export interface WalletReads {
 /**
  * A wallet number as a caller wrote it.
  *
- * ⛔ REFUSED, NEVER ROUNDED. `1.5` and `-1` are calls to correct; taking either of them to a
+ * Refused, never rounded. `1.5` and `-1` are calls to correct; taking either of them to a
  *    neighbouring wallet would pay from an address nobody named. The write path below clamps, which
  *    is right for a slider and wrong for an argument, so the refusal happens before it.
  */
@@ -117,7 +117,7 @@ export async function payingWallet(held: Held): Promise<number> {
  * emptied is in use too, and a walk that asked about balances alone would report it as one that
  * does not exist.
  *
- * ⚠ A WALLET FUNDED FURTHER OUT THAN THE GAP IS NOT FOUND HERE. It is not lost: numbers come from
+ * A wallet funded further out than the gap is not found here. It is not lost: numbers come from
  *   the key, so `walletAddress({ index })` and `setActiveWallet(index)` still reach it.
  */
 export async function wallets(opened: Opened, reads: WalletReads = {}): Promise<WalletInfo[]> {
@@ -137,7 +137,7 @@ export async function wallets(opened: Opened, reads: WalletReads = {}): Promise<
         const address = await walletAddress(held.code, index);
         seen.set(index, address);
         const balances = await readBalances(await open(held.network, address), walType);
-        // ⛔ A BALANCE THAT COULD NOT BE READ IS NOT A ZERO, so it is not a wallet this walk gets to
+        // A balance that could not be read is not a zero, so it is not a wallet this walk gets to
         //    call unused: the transaction question below still has its say, and a wallet that has
         //    one is reported whatever the node did with the balance.
         const holds = (coin: CoinBalance): boolean => coin.read && coin.baseUnits > 0n;
@@ -147,7 +147,7 @@ export async function wallets(opened: Opened, reads: WalletReads = {}): Promise<
       { count },
     );
 
-    // ⛔ THE COUNT IS READ AND NOT RAISED HERE. "Making a wallet" is a person's act on the wallets
+    // The count is read and not raised here. "Making a wallet" is a person's act on the wallets
     //    screen, and a library that wrote the account's list while answering a question about it
     //    would be spending a file-list version on a read its caller did not ask to change anything
     //    with. What the walk found is reported; what the account holds stays what it held.
@@ -161,12 +161,12 @@ export async function wallets(opened: Opened, reads: WalletReads = {}): Promise<
 /**
  * The Sui address of one of the wallets this account's key derives. Nothing is signed.
  *
- * ⛔ WITH NO NUMBER IT IS THE WALLET THE ACCOUNT PAYS FROM, read out of the sealed file list — and
+ * With no number it is the wallet the account pays from, read out of the sealed file list — and
  *    a list that cannot be read throws rather than answering the first wallet, because coins sent
  *    to an address nobody chose are coins the account cannot spend. A number names one directly
  *    and is offline: every number a key can derive already exists.
  *
- * ⚠ MOVED OFF THE CLASS ON 2026-09-20, UNCHANGED. `nmts.ts` is at the length gate and this is a
+ * Moved off the class on 2026-09-20, unchanged. `nmts.ts` is at the length gate and this is a
  *   whole answer rather than a line of plumbing, so it pays for what wallet sign-in added there.
  */
 export async function addressOfWallet(opened: Opened, index: number | undefined): Promise<string> {
@@ -186,7 +186,7 @@ export async function addressOfWallet(opened: Opened, index: number | undefined)
  * with it, never down, so every screen lists the wallet it just named.
  */
 export async function setActiveWallet(opened: Opened, index: number): Promise<ActiveWallet> {
-  // ⛔ BEFORE THE NETWORK. A number that is not one is a call to fix, and a run that opened the
+  // Before the network. A number that is not one is a call to fix, and a run that opened the
   //    account first — a business's sealed store, for a managed root — would refuse for the wrong
   //    reason after having opened it for nothing.
   const wanted = requireWalletIndex(index);
@@ -196,11 +196,11 @@ export async function setActiveWallet(opened: Opened, index: number): Promise<Ac
     // refusal `nmts wallet use` gives, with the same way out.
     if (before.manifest === null) {
       throw new NmtsError(
-        "This account has no file list yet; which wallet pays lives in the list, and there is nothing to write it into.",
+        "This account has no file list yet. Which wallet pays lives in the list, and there is nothing to write it into.",
         { exitCode: 4, nextStep: "Upload once with `put()` and set the wallet after." },
       );
     }
-    // ⚠ Spelled out rather than handed `held` whole: the list editor's field is called `apiKey`,
+    // Spelled out rather than handed `held` whole: the list editor's field is called `apiKey`,
     //   and what this account speaks with may be a delegation token — one field, two credentials.
     const result = await applyManyToList(
       { server: held.server, apiKey: held.bearer, code: held.code, accountId: held.accountId },

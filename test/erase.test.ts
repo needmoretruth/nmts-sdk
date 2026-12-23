@@ -1,10 +1,10 @@
 // Erasing for good, against the fake drive — the one verb here that nothing undoes.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. "Erase my data" is the request a business cannot answer
+// Every test runs through every root. "Erase my data" is the request a business cannot answer
 //    with a trash, and a verb that worked only where the person holds their own key would be the
 //    key-holder law broken on the one act that cannot be put right afterwards.
 //
-// ⛔ AND THE PROOF IS READ OFF THE WIRE, not off what the method returned. The server refuses both
+// And the proof is read off the wire, not off what the method returned. The server refuses both
 //    doors to a credential that arrives without the account code's own proof, whichever root that
 //    credential came from; the fake refuses it the same way, so a verb that forgot it fails here.
 
@@ -38,9 +38,9 @@ for (const { name, root, opens } of rootsUnderTest()) {
       });
       assert.equal(opens(), 1, "one call on the account took the key out more than once");
       assert.deepEqual(eraseState.erasures.map((e) => e.ids), [["a"]]);
-      // ⛔ THE SERVER ASKS FOR IT ON THIS DOOR AND REFUSES WITHOUT IT, whichever credential asked.
+      // The server asks for it on this door and refuses without it, whichever credential asked.
       assert.ok(eraseState.erasures[0]?.proof, "the account code's proof did not travel with the erase");
-      // ⛔ THE SEALED LIST IS THE SAVE, and what it must no longer hold is the erased entry.
+      // The sealed list is the save, and what it must no longer hold is the erased entry.
       assert.deepEqual((await nmts.list()).map((e) => e.path), ["keep.txt"]);
     });
   });
@@ -50,7 +50,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       await drive.serve(code, [entry({ id: "a", name: "notes.txt" })]);
       drive.objects = ["a"];
       const nmts = client(code);
-      // ⚠ Near-misses, not nonsense: lower case and a trailing full stop are what a caller writes
+      // Near-misses, not nonsense: lower case and a trailing full stop are what a caller writes
       //   from memory, and each of them must be as refused as an empty string.
       for (const confirm of ["", "yes", ERASE_CONFIRM.toLowerCase(), `${ERASE_CONFIRM}.`]) {
         await assert.rejects(nmts.erase("notes.txt", { confirm }), (error: unknown) => {
@@ -78,7 +78,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       const result = await nmts.erase("docs", { confirm: ERASE_CONFIRM });
       assert.deepEqual(result.erased.sort(), ["docs/a.txt", "docs/old/b.txt"]);
       assert.deepEqual(eraseState.erasures.map((e) => e.ids.sort()), [["a", "b"]]);
-      // ⚠ THE FILES ARE WHAT THIS JUDGES, and only they: a folder holds no bytes and has no server
+      // The files are what this judges, and only they: a folder holds no bytes and has no server
       //   row, so what a folder contributes to an erase is its files. The named folder's own entry
       //   leaves the list with them; an EMPTY folder that was under it stays behind as an entry
       //   whose parent is gone, which is the command-line tool's own behaviour today and not this
@@ -95,7 +95,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       drive.objects = ["a", "w"];
       const nmts = client(code);
 
-      // ⛔ A FAILURE STOPS THE RUN BEFORE A ROW IS TOUCHED. Erasing behind a release that did not
+      // A failure stops the run before a row is touched. Erasing behind a release that did not
       //    happen would destroy the key to bytes that are still served and still paid for.
       eraseState.feeShort = ["a"];
       await assert.rejects(
@@ -109,7 +109,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       assert.deepEqual(eraseState.erasures, [], "a file was erased behind a release that failed");
       assert.deepEqual((await nmts.list()).map((e) => e.path).sort(), ["credits.txt", "wallet.txt"]);
 
-      // ⚠ A REFUSAL IS AN ANSWER RATHER THAN A FAILURE: that storage was bought by the account's
+      // A refusal is an answer rather than a failure: that storage was bought by the account's
       //   own wallet, which nothing here can sign for, so the file is erased and told about.
       eraseState.feeShort = [];
       eraseState.walletPaid = ["w"];
@@ -126,7 +126,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
 }
 
 /**
- * ⛔ ONE SENTENCE FOR BOTH SURFACES. A program's `confirm` and the line a person types at
+ * One sentence for both surfaces. A program's `confirm` and the line a person types at
  * `nmts erase` are the same words on purpose: a business's support page can quote one of them and
  * be right about the other. Two copies of a constant is how that stops being true, so they are
  * compared rather than trusted.
@@ -136,7 +136,7 @@ test("the sentence this package takes is the one the command line asks a person 
 });
 
 /**
- * ⛔ THE ROOT A BUSINESS'S USER SPEAKS FROM CARRIES BOTH HALVES, and the server needs both: the
+ * The root a business's user speaks from carries both halves, and the server needs both: the
  * token is the business's permission (the `files_erase` scope it was minted with), the proof is an
  * act only whoever holds the account code can perform. A verb written for an API key would send
  * one of them and be refused for the other.

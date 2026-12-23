@@ -1,6 +1,6 @@
 // What `put({ onCollision })` tells the file list, for both rails.
 //
-// ⛔ IT IS THE CALLING PROGRAM'S CHOICE AND IS SENT AS ONE. The command-line package holds an agent
+// It is the calling program's choice and is sent as one. The command-line package holds an agent
 //    at a command line to its autonomy modes before it may overwrite; a program that wrote
 //    `onCollision: "overwrite"` into its own call is not that agent, and calling `put` is its
 //    decision exactly as it is its agreement to spend. So the word goes down as a program's
@@ -15,7 +15,7 @@ export type OnCollision = "rename" | "overwrite";
  * `onCollision` as the file list is told it, or nothing when the caller said nothing — which
  * leaves it to this machine's `nmts on-collision` setting, as before there was a choice.
  *
- * ⛔ A WORD THAT IS NEITHER IS REFUSED, before anything is opened. Read as "rename" it would look
+ * A word that is neither is refused, before anything is opened. Read as "rename" it would look
  *    like it worked; read as "overwrite" it would trash a file nobody chose to replace.
  */
 export function collisionOf(asked: OnCollision | undefined): Pick<AddEntryInput, "onCollision"> {

@@ -1,14 +1,14 @@
 // The five verbs that move a file rather than its bytes, against the fake drive.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. Making a folder, moving, renaming and the trash are the
+// Every test runs through every root. Making a folder, moving, renaming and the trash are the
 //    same work whether the key is on the caller's own machine, in a business's sealed store, or
 //    behind a token the business signed — and a verb that only worked one way would be the
 //    key-holder law broken in the half of the package that organises files.
 //
-// ⛔ EVERY ASSERTION READS THE LIST THE CLIENT ACTUALLY WROTE, or what `list()` answers out of it.
+// Every assertion reads the list the client actually wrote, or what `list()` answers out of it.
 //    What a method returned is a claim about a save; the sealed list is the save.
 //
-// ⚠ WHAT IS NOT HERE: the refusals' own words and their codes, which are held in the command-line
+// What is not here: the refusals' own words and their codes, which are held in the command-line
 //   package's `drive-edit.test.ts` where the refusal is made. One of them is walked here, so that a
 //   refusal thrown through this surface is known to arrive as itself.
 
@@ -35,7 +35,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       const nmts = client(code);
       assert.deepEqual(await nmts.mkdir("photos/2026"), { path: "photos/2026", created: ["photos", "photos/2026"] });
       assert.equal(opens(), 1, "one call on the account took the key out more than once");
-      // ⛔ A folder that is already there IS the folder asked for — never a numbered one.
+      // A folder that is already there IS the folder asked for — never a numbered one.
       assert.deepEqual(await nmts.mkdir("/photos/2026/"), { path: "photos/2026", created: [] });
       assert.deepEqual(
         (await nmts.list()).map((e) => [e.path, e.kind]),
@@ -58,7 +58,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
           { from: "todo.txt", to: "archive/todo.txt" },
         ],
       });
-      // ⛔ ONE WRITE FOR THE WHOLE RUN. Two would be two chances to lose the compare-and-swap, and
+      // One write for the whole run. Two would be two chances to lose the compare-and-swap, and
       //    losing one half way leaves a drive nobody asked for.
       assert.equal(drive.written.length, 1, "it wrote the list once per path");
       assert.deepEqual((await nmts.list()).map((e) => e.path), ["archive", "archive/notes.txt", "archive/todo.txt"]);
@@ -79,7 +79,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
         from: "archive/notes.txt",
         to: "archive/meeting notes.txt",
       });
-      // ⛔ THE REFUSAL ARRIVES AS ITSELF THROUGH THIS SURFACE: an `NmtsError` a caller can read,
+      // The refusal arrives as itself through this surface: an `NmtsError` a caller can read,
       //    with the word a program branches on, and nothing was written for it.
       const before = drive.written.length;
       await assert.rejects(nmts.rename("archive/meeting notes.txt", "other.txt"), (error: unknown) => {
@@ -102,7 +102,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       assert.deepEqual(await nmts.remove("photos"), { removed: ["photos"] });
       assert.deepEqual((await nmts.list()).map((e) => e.path), ["notes.txt"], "the trash is in the plain list");
 
-      // ⛔ `trash: true` WIDENS THE LIST AND MARKS WHAT IS IN THE TRASH. The file inside carries the
+      // `trash: true` widens the list and marks what is in the trash. The file inside carries the
       //    FOLDER's instant, because that is when its thirty days started — it has none of its own.
       const all = await nmts.list({ trash: true });
       assert.deepEqual(all.map((e) => e.path), ["notes.txt", "photos", "photos/cat.jpg"]);
@@ -123,7 +123,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       assert.deepEqual(await nmts.restore("notes.txt"), { restored: ["notes.txt"] });
       assert.deepEqual((await nmts.list()).map((e) => e.path), ["notes.txt", "todo.txt"]);
 
-      // ⛔ REFUSED RATHER THAN SKIPPED. The command-line tool names it and carries on, because a
+      // Refused rather than skipped. The command-line tool names it and carries on, because a
       //    person reads the line; a program is told, because it cannot.
       await assert.rejects(nmts.restore("todo.txt"), (error: unknown) => {
         assert.ok(error instanceof NmtsError);

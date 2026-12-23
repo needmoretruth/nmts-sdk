@@ -1,7 +1,7 @@
 // WHO PAYS: the account's credits, the wallet the NMTS key derives, or a wallet the caller holds the
 // key to — and, for that last one, the seams the signatures travel through.
 //
-// ⛔ WHY IT IS ONE FILE. Four verbs spend — an upload, an extension, and cutting, joining or handing
+// Why it is one file. Four verbs spend — an upload, an extension, and cutting, joining or handing
 //    over a storage resource — and until now every one of them could only spend the wallet this
 //    account's key derives. A dapp built on this package could not let its user's own wallet pay for
 //    the storage it was uploading, which is a reason to build on something else. What each verb
@@ -9,13 +9,13 @@
 //    carried in before the price is measured, and the caller's wallet turned into the signature the
 //    command-line package's seam expects. They are here once rather than in each of the four.
 //
-// ⛔ THE MODULE THAT CAN SPEND IS LOADED ON FIRST USE, NEVER ON IMPORT. Each factory below hands back
+// The module that can spend is loaded on first use, never on import. Each factory below hands back
 //    a function that imports the signer the first time it is called, so a dry run, a refused option
 //    and a wallet that is short never bring the code that signs into memory — the rule the
 //    command-line package keeps for its own signer — and a page that pays with credits never fetches
 //    that chunk at all.
 //
-// ⛔ NO KEY IS EVER HELD HERE, and no signature is kept. The caller's function is asked once per
+// No key is ever held here, and no signature is kept. The caller's function is asked once per
 //    transaction and what it answers goes straight to the chain.
 
 import { NmtsError, type WalletPutSeams } from "@needmoretruth/nmts-cli/portable";
@@ -25,7 +25,7 @@ import type { SignExtension, SignStorageOp } from "@needmoretruth/nmts-cli/stora
  * A wallet this package holds no key to, asked to sign one transaction at a time: a browser
  * extension, a hardware wallet, a remote signer.
  *
- * ⚠ THE SHAPE IS THE WALLET STANDARD'S, which is what a page already has. `signTransaction` is
+ * The shape is the wallet standard's, which is what a page already has. `signTransaction` is
  *   handed the bytes and answers `{ bytes, signature }` — exactly what dapp-kit-react's
  *   `useDAppKit().signTransaction()` gives back, and what a `@mysten/sui` keypair answers too — and
  *   `Nmts.fromWallet`'s `sign` is the same bargain for logging in, so one wallet object serves both.
@@ -60,7 +60,7 @@ export type PayFrom = "credits" | "wallet" | { signer: ExternalSigner };
  * Whose wallet signs a change to storage that already exists, when it is not the one this account's
  * NMTS key derives.
  *
- * ⛔ THE THREE COSTS ARE `put()`'s, AND THEY ARE THE SAME HERE. Every transaction asks that wallet to
+ * The three costs are `put()`'s, AND THEY ARE THE SAME HERE. Every transaction asks that wallet to
  *    sign, with no silent or automatic approval; storage it paid for is not found from the NMTS key
  *    alone, so recovering the account needs that address too; and what that wallet bought, only that
  *    wallet can extend or reshape — the chain lets nobody else touch it.
@@ -83,7 +83,7 @@ export function paysFromWallet(pay: PayFrom | undefined): boolean {
 /**
  * A payer's address as the caller wrote it.
  *
- * ⛔ REFUSED, NEVER REPAIRED. This address is the sender of every transaction and the address the
+ * Refused, never repaired. This address is the sender of every transaction and the address the
  *    balances are read from; a value that is not an address at all would otherwise surface as a
  *    failure from deep inside a transaction builder, after the account had been opened.
  */

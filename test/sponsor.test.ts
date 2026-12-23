@@ -1,11 +1,11 @@
 // An operator's server signing a customer's upload: `nmts.sponsor(bytes, limits)` checks the bytes
 // and signs as the account's paying wallet; `Nmts.checkSponsored` is the same check with no key.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. The operator's wallet is derived from the account's key
+// Every test runs through every root. The operator's wallet is derived from the account's key
 //    wherever that key lives, so a business that keeps its operator account in a key service must
 //    sign exactly what a server holding the code itself would.
 //
-// ⛔ THE BYTES ARE REAL. They are the transactions a customer's device sent to an operator on
+// The bytes are real. They are the transactions a customer's device sent to an operator on
 //    testnet (`cli/test/fixtures/sponsor/`), with the recording's operator address replaced by this
 //    sandbox account's wallet — every other byte as the chain executed it. The chain facts are the
 //    table read that day, so nothing here reaches a network.
@@ -53,7 +53,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ sponsor() refuses bytes that pay somebody else, or name another sender, before the key signs`, async () => {
+  test(`[${name}] sponsor() refuses bytes that pay somebody else, or name another sender, before the key signs`, async () => {
     await withSandbox(drive, `sdk-sponsor-refuse-${name}`, async (code) => {
       await drive.serve(code, []);
       const me = await walletAddress(code);

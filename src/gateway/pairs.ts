@@ -1,6 +1,6 @@
 // The access key pairs an S3 gateway answers to, and every rule about them.
 //
-// ⚠ MOVED OUT OF `gateway.ts` UNCHANGED, which had reached the length limit. `gateway.ts` still
+// Moved out of `gateway.ts` unchanged, which had reached the length limit. `gateway.ts` still
 //   exports all of it, so nothing a caller imports moved.
 
 import type { GatewayCredential } from "@needmoretruth/nmts-cli/s3-gateway";
@@ -24,7 +24,7 @@ export interface GatewayPair {
   /**
    * The only buckets this pair may touch. Absent means every bucket `bucket()` will answer for.
    *
-   * ⛔ THIS IS WHAT KEEPS ONE OF YOUR USERS OUT OF ANOTHER'S ACCOUNT. A pair given to a user's
+   * This is what keeps one of your users out of another's account. A pair given to a user's
    *    device, with no list here, opens every account your resolver knows.
    */
   buckets?: readonly string[] | undefined;
@@ -40,7 +40,7 @@ function refuseCredentials(rule: string): NmtsError {
 /**
  * Every rule about the pairs, answered before anything listens.
  *
- * ⛔ AT CONSTRUCTION AND NOT AT THE FIRST REQUEST. A gateway that accepted a four-character secret
+ * At construction and not at the first request. A gateway that accepted a four-character secret
  *    and refused requests later would be a gateway that came up, passed a smoke test with the one
  *    client that had the right pair, and was brute-forced by the time anybody read a log.
  */

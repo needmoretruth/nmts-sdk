@@ -1,27 +1,27 @@
 // The S3 protocol in front of NMTS accounts, in a business's own process. Node only.
 //
-// ⛔ WHY IT EXISTS. Django, Rails and Laravel all have a storage adapter that speaks S3, and so do
+// Why it exists. Django, Rails and Laravel all have a storage adapter that speaks S3, and so do
 //    every backup tool and every image pipeline. None of them will learn to speak NMTS. This is the
 //    protocol they already speak, standing in front of whichever of a business's users' accounts a
 //    request names — one line of configuration in the framework, and the files are end-to-end
 //    encrypted on the storage network.
 //
-// ⛔ THE SERVER IS NOT HERE. It is the command-line package's, the same one `nmts s3` runs, reached
+// The server is not here. It is the command-line package's, the same one `nmts s3` runs, reached
 //    through `@needmoretruth/nmts-cli/s3-gateway`. A copy would be a second place for a signature
 //    check, a listing and a multipart upload to be got right.
 //
-// ⛔ AND IT DOES NOT CARE WHICH ROOT A CLIENT WAS OPENED WITH. `bucket(name)` answers an `Nmts`,
+// And it does not care which root a client was opened with. `bucket(name)` answers an `Nmts`,
 //    and whether that client holds the key on this machine, in a business's sealed store or behind
 //    a delegation token is a question nothing below this line asks.
 //
-// ⛔ WHAT OUTLIVES AN ANSWER FROM `bucket(name)` IS MADE ONCE, HERE, AND NEVER CARRIED IN ONE. The
+// What outlives an answer from `bucket(name)` is made once, here, and never carried in one. The
 //    answer is remembered for a minute and then asked again; an upload in pieces takes longer than
 //    that, and two uploads to one key can straddle it. So the staging of pieces and the per-key
 //    locks belong to the gateway, and every drive built from an answer is handed them. A finish is
 //    stored through the drive the bucket has when the finish arrives — with the token and the
 //    account that has now, never the ones it had when the upload began.
 //
-// ⚠ BETWEEN AN S3 CLIENT AND THIS GATEWAY THE FILES ARE PLAINTEXT. Sealing happens on this side of
+// Between an S3 client and this gateway the files are plaintext. Sealing happens on this side of
 //   it. `listen` binds loopback unless told otherwise, and anywhere else belongs behind TLS or on a
 //   private network — the caller's own `https.createServer(tls, gateway.handler)` is the other way.
 
@@ -90,10 +90,10 @@ export interface S3GatewayOptions {
   /**
    * Which account answers to this bucket name — or `null`, which is `NoSuchBucket`.
    *
-   * ⛔ A BUCKET IS AN ACCOUNT, and which account is yours to decide: one per user, one per tenant,
+   * A bucket is an account, and which account is yours to decide: one per user, one per tenant,
    *    one for the whole product. Whichever client you answer with, the gateway treats the same.
    *
-   * ⚠ AN ANSWER IS REMEMBERED FOR `BUCKET_CACHE_MS` (a "no" for `MISSING_BUCKET_CACHE_MS`). When
+   * An answer is remembered for `BUCKET_CACHE_MS` (a "no" for `MISSING_BUCKET_CACHE_MS`). When
    *   you bind a bucket to a user, move it to another, or remove it, call `forget(name)` so the next
    *   request asks again instead of reaching the account it used to name.
    */
@@ -101,7 +101,7 @@ export interface S3GatewayOptions {
   /**
    * Whether uploads and deletes are answered at all. Off by default.
    *
-   * ⚠ UPLOADING SPENDS. Every PutObject through this gateway buys storage out of the account the
+   * Uploading spends. Every PutObject through this gateway buys storage out of the account the
    *   bucket names, which is why the safe answer is the default one.
    */
   write?: boolean | undefined;
@@ -119,7 +119,7 @@ export interface S3GatewayOptions {
    *
    * Absent, every upload spends the account's credits, which is `put()`'s own default. `meta` is
    * what the client sent, so a storage class can choose a rail and a term:
-   * `STANDARD_IA` → `{ pay: "wallet", epochs: 26 }`. ⚠ `epochs` is the wallet's to choose — on
+   * `STANDARD_IA` → `{ pay: "wallet", epochs: 26 }`. `epochs` is the wallet's to choose — on
    * credits the term is fixed, and `put()` refuses `epochs` there. Only `pay`, `epochs` and
    * `storage` are read from the answer; they mean what they mean to `put()`.
    */
@@ -175,7 +175,7 @@ export interface S3GatewayOptions {
 /**
  * An S3 endpoint in front of NMTS accounts.
  *
- * ⚠ AN UPLOAD IN PARTS IS TAGGED `"<32 hex>-1"`, like every object here, and never the MD5 of its
+ * An upload in parts is tagged `"<32 hex>-1"`, like every object here, and never the MD5 of its
  *   parts' MD5s: the tag is the file list's, and the file list keeps no MD5. A client that checks a
  *   multipart tag against the parts it sent reports a mismatch on a file that stored correctly —
  *   rclone with `provider = AWS` does ("Etag differ"); set `use_multipart_etag = false`
@@ -186,7 +186,7 @@ export interface S3Gateway {
    * A plain Node request handler, for mounting in a server of your own:
    * `https.createServer(tls, gateway.handler)`.
    *
-   * ⚠ A SERVER OF YOUR OWN KEEPS NODE'S `requestTimeout` (300 s) unless you set it, and that ends
+   * A server of your own keeps node's `requestTimeout` (300 s) unless you set it, and that ends
    *   any upload that takes longer to arrive. Make it with `GATEWAY_SERVER_OPTIONS`, as `listen`
    *   does; the handler itself drops a request whose body stops arriving for `RECEIVE_IDLE_MS`.
    *   Answer `Expect: 100-continue` with `refusalBeforeBody` (Node's `checkContinue` event), or
@@ -252,7 +252,7 @@ export function createS3Gateway(options: S3GatewayOptions): S3Gateway {
   const credentials = checkedCredentials(options.credentials);
   const writable = options.write === true;
   const overwrite = options.overwrite ?? "refuse";
-  // ⛔ A WORD THAT IS NEITHER IS REFUSED, NOT READ AS ONE OF THEM. `overwrite: true` read as
+  // A word that is neither is refused, not read as one of them. `overwrite: true` read as
   //    "refuse" would look like it worked until the first sync failed; read as "replace" it would
   //    send files to the trash nobody agreed to.
   if (overwrite !== "replace" && overwrite !== "refuse") {
@@ -266,7 +266,7 @@ export function createS3Gateway(options: S3GatewayOptions): S3Gateway {
   const maxUploadsPerBucket = limitOf("maxUploadsPerBucket", options.maxUploadsPerBucket);
   const own = options.stagingDir === undefined;
   const stagingRoot = options.stagingDir ?? join(tmpdir(), `nmts-gateway-${process.pid}-${randomUUID()}`);
-  // ⛔ MADE NOW, 0700, SO NOTHING LATER HAS TO ASK. Pieces of an upload are somebody's plaintext,
+  // Made now, 0700, so nothing later has to ask. Pieces of an upload are somebody's plaintext,
   //    and a directory made under a predictable name later, under whatever mask the process
   //    happens to have, is where another account on the machine reads them.
   if (own) mkdirSync(stagingRoot, { recursive: true, mode: 0o700 });
@@ -287,19 +287,19 @@ export function createS3Gateway(options: S3GatewayOptions): S3Gateway {
   /**
    * What `bucket(name)` answered, for a minute.
    *
-   * ⛔ A RESOLVER IS SOMEBODY'S DATABASE. A sync tool makes thousands of requests and every one of
+   * A resolver is somebody's database. A sync tool makes thousands of requests and every one of
    *    them names a bucket; asking per request would put that load on the business's own lookup.
-   *    ⚠ The minute is also how long a change there — a user removed, a bucket moved — takes to be
+   *    The minute is also how long a change there — a user removed, a bucket moved — takes to be
    *      seen here, unless the business says so with `forget(name)`.
    *
-   * ⛔ NOTHING BUT THE ANSWER IS KEPT HERE, so forgetting it, or evicting it, loses nothing else:
+   * Nothing but the answer is kept here, so forgetting it, or evicting it, loses nothing else:
    *    uploads in parts live in `staging`, which no entry of this map owns.
    */
   const remembered = new Map<string, Remembered>();
   const bucketOf = async (name: string): Promise<DriveSource | null> => {
     const now = (options.now ?? Date.now)();
     const held = remembered.get(name);
-    // ⚠ "Nobody's" is remembered for seconds, not the minute: a bucket the business has just added
+    // "Nobody's" is remembered for seconds, not the minute: a bucket the business has just added
     //   should not answer NoSuchBucket for a minute because somebody asked a moment too early.
     const goodFor = held?.source === null ? MISSING_BUCKET_CACHE_MS : BUCKET_CACHE_MS;
     if (held !== undefined && now - held.at < goodFor) {
@@ -327,7 +327,7 @@ export function createS3Gateway(options: S3GatewayOptions): S3Gateway {
     readOnlyBecause: READ_ONLY_BECAUSE,
     ...(maxConcurrentWrites === undefined ? {} : { maxConcurrentWrites }),
     ...(bucketNames === undefined ? {} : { bucketNames }),
-    // ⚠ THE SAME CLOCK FOR A SIGNATURE'S AGE AS FOR THE BUCKET CACHE, so a test that holds one
+    // The same clock for a signature's age as for the bucket cache, so a test that holds one
     //   still is not signing against the other.
     ...(options.now === undefined ? {} : { now: options.now }),
     ...(virtualHostBase === undefined ? {} : { virtualHostBase }),
@@ -388,7 +388,7 @@ export function createS3Gateway(options: S3GatewayOptions): S3Gateway {
         });
       }
       remembered.clear();
-      // ⛔ A FINISH STILL STORING IS WAITED FOR before anything is removed: its store is reading the
+      // A finish still storing is waited for before anything is removed: its store is reading the
       //    joined file out of the staging folder, and removing it underneath would fail an upload
       //    the client was told had been accepted.
       await staging.close();

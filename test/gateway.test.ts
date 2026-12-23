@@ -1,16 +1,16 @@
 // The S3 gateway, driven over real HTTP by signed requests, in front of real clients.
 //
-// ⛔ REAL SOCKETS AND REAL SIGNATURES. What an S3 client sends is a request line, headers and a
+// Real sockets and real signatures. What an S3 client sends is a request line, headers and a
 //    signature over both, and the protocol half of that is held to it where the server lives
 //    (`cli/test/s3-gateway.test.ts`). What THIS file is for is the half that is this package's: the
 //    pairs being checked before anything listens, a bucket being an account, and a write arriving
 //    at the client's own verbs rather than at some second upload path.
 //
-// ⛔ THE READ PATH RUNS THROUGH EVERY ROOT. Serving an account over S3 has to work the same whether
+// The read path runs through every root. Serving an account over S3 has to work the same whether
 //    the key is on this machine, in a business's sealed store, or behind a token the business
 //    signed — that is the whole reason a business can put this in front of its users' accounts.
 //
-// ⚠ WRITING IS IN `gateway-write.test.ts` and what the gateway leaves behind in
+// Writing is in `gateway-write.test.ts` and what the gateway leaves behind in
 //   `gateway-life.test.ts`. What all three share — the fake drive, the pair and the mounting — is
 //   `gateway-harness.ts`.
 
@@ -25,7 +25,7 @@ import { rootsUnderTest } from "./roots.ts";
 
 // ── Virtual-hosted style: the bucket in the host ───────────────────────────────────────────────
 
-test("⛔ a virtual-hosted request's bucket is its host and its key the whole path, and the log keeps the key out", async () => {
+test("a virtual-hosted request's bucket is its host and its key the whole path, and the log keeps the key out", async () => {
   await withSandbox(drive(), "sdk-gateway-vhost", async (code) => {
     const plaintext = new TextEncoder().encode("addressed by its host\n");
     await serveFile(code, "notes.txt", plaintext);
@@ -46,7 +46,7 @@ test("⛔ a virtual-hosted request's bucket is its host and its key the whole pa
     const { host, stop } = await mounted(gateway);
     const port = Number(host.slice(host.lastIndexOf(":") + 1));
     try {
-      // ⚠ Read path style, this is bucket `notes.txt` — which the pair is not held to.
+      // Read path style, this is bucket `notes.txt` — which the pair is not held to.
       const got = await callAs(`acme.s3.example.test:${port}`, port, "/notes.txt");
       assert.equal(got.status, 200);
       assert.deepEqual(new Uint8Array(got.body), plaintext);
@@ -61,7 +61,7 @@ test("⛔ a virtual-hosted request's bucket is its host and its key the whole pa
 
 // ── The pairs are judged before anything listens ───────────────────────────────────────────────
 //
-// ⛔ EACH RULE ONCE, AND THE REFUSAL NAMES IT. A gateway that came up with a four-character secret
+// Each rule once, and the refusal names it. A gateway that came up with a four-character secret
 //    and refused requests later would pass a smoke test with the one client that had the right
 //    pair, and be brute-forced by the time anybody read a log.
 
@@ -105,7 +105,7 @@ const WEAK: readonly WeakCase[] = [
 ];
 
 for (const { what, names, credentials } of WEAK) {
-  test(`⛔ ${what} is refused when the gateway is made, and the refusal names the rule`, () => {
+  test(`${what} is refused when the gateway is made, and the refusal names the rule`, () => {
     assert.throws(
       () => createS3Gateway({ credentials, bucket: () => null }),
       (error: unknown) => {
@@ -145,7 +145,7 @@ for (const { name, root } of rootsUnderTest()) {
         assert.equal(got.status, 200);
         assert.deepEqual(new Uint8Array(await got.arrayBuffer()), plaintext);
 
-        // ⛔ A LOG LINE CARRIES NO FILE NAME. A key is a path and a path is a name, which is the
+        // A log line carries no file name. A key is a path and a path is a name, which is the
         //    thing this product keeps from the server it stores on.
         assert.ok(lines.length >= 2, "nothing was logged");
         for (const line of lines) assert.doesNotMatch(line, /notes\.bin/, "a log line carried a file name");
@@ -156,7 +156,7 @@ for (const { name, root } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ the bucket the pair is not held to is refused, existing or not`, async () => {
+  test(`[${name}] the bucket the pair is not held to is refused, existing or not`, async () => {
     await withSandbox(drive(), `sdk-gateway-other-${name}`, async (code) => {
       await drive().serve(code, [entry({ id: "a", name: "theirs.txt", size: 3 })]);
       const client = new Nmts(root({ accountCode: code, apiKey: KEY }), { server: drive().base, network: "testnet" });

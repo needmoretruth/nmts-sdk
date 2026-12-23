@@ -4,7 +4,7 @@
 // in it — and the two answers to "who holds the key". Everything else is a type, or the error every
 // failure arrives in.
 //
-// ⛔ THIS ENTRY POINT IS NODE'S. Importing it registers the command-line package's Node host — the
+// This entry point is node's. Importing it registers the command-line package's Node host — the
 //    engine on disk, state in the config directory, the real environment — and fills in the three
 //    things only a machine with files can do. `@needmoretruth/nmts-sdk/browser` is the other side:
 //    the same names, a browser host, and no path anywhere.
@@ -20,7 +20,7 @@ import { VERSION } from "./product.ts";
 // so the public stats page can count use by client. The server keeps the count and nothing else.
 identifyClient("sdk", VERSION);
 
-// ⛔ BEFORE ANY EXPORT BELOW CAN BE CALLED. A module's imports run before its body, so by the time
+// Before any export below can be called. A module's imports run before its body, so by the time
 //    a program holds anything from this file the seams are in place — and `put("/tmp/x")`,
 //    `getTo()` and `Nmts.fromEnv()` work exactly as they did before there were two entry points.
 useNodeSeams({
@@ -51,7 +51,7 @@ export type {
   ServerCredential,
 } from "./root.ts";
 // The business side of the Platform. `Nmts.business()` makes one; these are the shapes it takes
-// and answers. ⚠ Types only: a page never holds the key that speaks for a business.
+// and answers. Types only: a page never holds the key that speaks for a business.
 export type {
   Business,
   BusinessCredentials,
@@ -69,11 +69,11 @@ export type {
   UserPageOrder,
 } from "./business.ts";
 export type { Entry, ListOptions } from "./list.ts";
-// Wallet sign-in. ⛔ Attaching a wallet lets whoever holds it open every file in the account, from
+// Wallet sign-in. Attaching a wallet lets whoever holds it open every file in the account, from
 // any machine, until it is removed; on a managed root these refuse by name, because a business's
 // own sealed store is already that road.
 export type { AttachedWallet, OpenerInfo, Openers, SignWallet, WalletCredentials, WalletInput } from "./openers.ts";
-// Erasing for good. ⛔ The sentence is a VALUE and not only a type: a caller writes
+// Erasing for good. The sentence is a VALUE and not only a type: a caller writes
 // `confirm: ERASE_CONFIRM`, and that it is visible in the call is the whole safety of it.
 export { ERASE_CONFIRM } from "./erase.ts";
 export type { EraseOptions, EraseResult, EraseStorage } from "./erase.ts";
@@ -114,7 +114,7 @@ export type {
   WalletReview,
 } from "./put.ts";
 // Storage control: what the account's wallet holds free, buying one file more time, and cutting,
-// joining and handing over a resource. ⛔ Every one of these spends, and `dryRun` is how a caller
+// joining and handing over a resource. Every one of these spends, and `dryRun` is how a caller
 // asks what it would cost without signing.
 export type {
   ExtendOptions,

@@ -1,9 +1,9 @@
 // Buying a storage resource with no file, against the fake drive and a chain table.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. The purchase derives the paying wallet from the account's
+// Every test runs through every root. The purchase derives the paying wallet from the account's
 //    key and signs with it, so a key held by a business must buy exactly what a person's own does.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No transaction is built or executed here: the shape handed to the
+// What they do not prove. No transaction is built or executed here: the shape handed to the
 //   signer and the order are what is held. The chain accepted the same shape on testnet
 //   (2026-11-10, HYV2R8TngnpBF8omF68a8fXr9G1yTrq7X8Vfk9vzJs9s), and `put(…, { storage: id })`
 //   wrote a file into the resource it made.
@@ -70,7 +70,7 @@ function signer(): { sign: (input: { wallet: number; shape: StorageOpShape }) =>
 for (const { name, root, opens } of rootsUnderTest()) {
   const account = (code: string): Opened => openAccount(root({ accountCode: code, apiKey: KEY }), { server: drive.base, network: "testnet" });
 
-  test(`[${name}] ⛔ buyStorage({ dryRun }) prices the exact shape from the account's wallet and signs nothing`, async () => {
+  test(`[${name}] buyStorage({ dryRun }) prices the exact shape from the account's wallet and signs nothing`, async () => {
     await withSandbox(drive, `sdk-buy-dry-${name}`, async (code) => {
       await drive.serve(code, []);
       const reads = chain();
@@ -104,7 +104,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a wallet short of WAL is refused before anything is signed, and the chain is not asked`, async () => {
+  test(`[${name}] a wallet short of WAL is refused before anything is signed, and the chain is not asked`, async () => {
     await withSandbox(drive, `sdk-buy-short-${name}`, async (code) => {
       await drive.serve(code, []);
       const reads = chain({ wal: 5n });

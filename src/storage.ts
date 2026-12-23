@@ -1,22 +1,22 @@
 // Storage control: what the account's wallet holds, buying a file more time, and cutting, joining
 // and handing over a resource.
 //
-// ⛔ WHY IT IS HERE. What the storage network sells is a Sui object with a size and a period, bought
+// Why it is here. What the storage network sells is a Sui object with a size and a period, bought
 //    from the account's own wallet. The command-line tool could already list, extend, split, merge
 //    and transfer one and a program built on this package could not, so a business whose storage
 //    was running out had to send somebody to a terminal — a reason to build on something else.
 //
-// ⛔ EVERY ONE OF THESE SPENDS, AND NOTHING COMES BACK. Extending moves WAL for the storage and SUI
+// Every one of these spends, and nothing comes back. Extending moves WAL for the storage and SUI
 //    for the fee; the other three move SUI for the fee alone. There is no agreement step — a library
 //    has nobody to ask — so calling one IS the agreement, exactly as `put()` says, and `dryRun`
 //    says what it would cost and signs nothing.
 //
-// ⛔ THE ACTS THEMSELVES ARE THE COMMAND-LINE PACKAGE'S `storage-control`, NOT A COPY. The order
+// The acts themselves are the command-line package's `storage-control`, not a copy. The order
 //    that protects a wallet — read the chain, judge against the contract's rules, dry-run the exact
 //    transaction for its fee, and only then sign — is written once, over there, and the commands and
 //    these five verbs are the same functions with a different caller.
 //
-// ⛔ AND THE DELEGATED ROOT IS ASKED BEFORE THE SIGNATURE, NOT AFTER. Only one of these reaches the
+// And the delegated root is asked before the signature, not after. Only one of these reaches the
 //    server: an extension has to be recorded there, and that door needs `storage_spend`. A token
 //    without it would be refused AFTER the WAL had left the wallet, so the token's own scope is read
 //    here first — it is in the token, which this process holds.
@@ -48,12 +48,12 @@ import { withAccount, type Opened } from "./session.ts";
 export interface StorageResourceInfo {
   /** The Sui object id. */
   id: string;
-  /** What it can hold AFTER the network's encoding. ⚠ Not a plaintext size. */
+  /** What it can hold AFTER the network's encoding. Not a plaintext size. */
   sizeBytes: number;
   startEpoch: number;
   endEpoch: number;
   /**
-   * Where it stands against the network's current epoch. ⛔ NULL IS "THE EPOCH COULD NOT BE READ",
+   * Where it stands against the network's current epoch. Null is "the epoch could not be read",
    * never "lapsed" — guessing would report a resource somebody paid for as over.
    */
   status: "usable" | "notYet" | "lapsed" | null;
@@ -63,7 +63,7 @@ export interface StorageResourceInfo {
 export interface StorageWallet {
   address: string;
   /**
-   * What it holds now, in base units, as decimal strings. ⛔ NULL IS NOT ZERO: for an extension it
+   * What it holds now, in base units, as decimal strings. Null is not zero: for an extension it
    * means the chain would not say, and for a reshaping nothing asks — the fee is the only cost.
    */
   wal: string | null;
@@ -78,7 +78,7 @@ interface Reviewed {
   wal: string;
   /**
    * SUI it would spend, in MIST — the chain fee, measured by dry-running the exact transaction.
-   * ⛔ NULL WHEN IT COULD NOT BE MEASURED, never 0: it is charged with the signature either way.
+   * Null when it could not be measured, never 0: it is charged with the signature either way.
    */
   sui: string | null;
   wallet: StorageWallet;
@@ -99,12 +99,12 @@ type Extended = { epochs: number; endEpoch: number };
 type Split = { keeps: StorageShape; creates: StorageShape };
 /** A join: what the first resource becomes. The second is consumed. */
 type Merged = { becomes: StorageShape };
-/** A hand-over: size and remaining time, and where it went. ⛔ No file goes with it. */
+/** A hand-over: size and remaining time, and where it went. No file goes with it. */
 type Transferred = { moves: StorageShape; to: string };
 
 export type ExtendReview = Reviewed & Extended;
 /**
- * ⚠ `recorded` IS ALWAYS TRUE. A recording that failed throws `EXTEND_RECORDED_LATE` instead:
+ * `recorded` is always true. A recording that failed throws `EXTEND_RECORDED_LATE` instead:
  *   the storage is bought by then, and a caller that read `false` and retried would pay twice.
  */
 export type ExtendResult = Signed & Extended & { recorded: true };
@@ -122,7 +122,7 @@ export interface ExtendOptions extends PayerOptions {
   /** Say what it would cost and stop. Nothing is signed and no key is derived for signing. */
   dryRun?: boolean | undefined;
   /**
-   * Extend a file that is nowhere near its deadline. ⚠ Off by default because it spends now for
+   * Extend a file that is nowhere near its deadline. Off by default because it spends now for
    * time the file does not need yet; extending early loses nothing, so this guards against
    * spending by accident rather than refusing on principle.
    */
@@ -141,7 +141,7 @@ export interface SplitOptions extends StorageOpOptions {
 }
 
 /**
- * The chain and the signatures. ⚠ SEAMS, NOT OPTIONS — no caller of the methods reaches them, and a
+ * The chain and the signatures. Seams, not options — no caller of the methods reaches them, and a
  * test hands in fakes exactly as it does for `put()`'s wallet rail.
  */
 export interface StorageSeams {
@@ -164,7 +164,7 @@ export async function storageResources(
 ): Promise<StorageResourceInfo[]> {
   const payer = payerOf(options);
   return withAccount(opened, async (held) => {
-    // ⚠ Whose resources: the account's own paying wallet, or the wallet a caller named — the same
+    // Whose resources: the account's own paying wallet, or the wallet a caller named — the same
     //   wallet the reshaping calls would sign with, so what is listed is what they can act on.
     const address = payer?.address ?? (await walletAddress(held.code, (await readList(held)).activeWallet));
     const listed = await listStorage({ network: held.network, address }, seams.readStorage);
@@ -202,7 +202,7 @@ export async function extendFile(
       now: Date.now(),
       epochs: options.epochs,
       readChain: seams.readChain,
-      // ⛔ BEFORE THE PRICE IS MEASURED AGAINST A BALANCE. The address in the plan is the address
+      // Before the price is measured against a balance. The address in the plan is the address
       //    that will sign, and the shortfall below says where to send coins.
       ...(payer === null ? {} : { payer: { address: payer.address } }),
     });
@@ -219,7 +219,7 @@ export async function extendFile(
         ...bought,
       };
     }
-    // ⛔ A FILE THAT IS NOT RUNNING OUT IS NOT EXTENDED BY ACCIDENT, and this is decided before the
+    // A file that is not running out is not extended by accident, and this is decided before the
     //    money moves rather than after.
     if (plan.stage === "later" && options.force !== true) {
       throw new NmtsError(`EXTEND_NOT_DUE: "${plan.path}" is not near the end of its storage term.`, {
@@ -230,23 +230,23 @@ export async function extendFile(
           "Pass `force: true` to buy it anyway.",
       });
     }
-    // ⛔ A WALLET KNOWN TO BE SHORT IS REFUSED BEFORE THE FIRST SIGNATURE, with both numbers.
+    // A wallet known to be short is refused before the first signature, with both numbers.
     if (budget.shortfall !== null) {
       throw new NmtsError(budget.shortfall, {
         exitCode: 4,
         nextStep: `Nothing was signed and nothing was charged. Send what is missing to ${budget.address} and call this again.`,
       });
     }
-    // ⛔ BEFORE THE SIGNATURE. The recording needs `storage_spend`; a token without it would be
+    // Before the signature. The recording needs `storage_spend`; a token without it would be
     //    refused after the WAL had gone.
     await refuseWithoutSpendScope(opened);
 
-    // ⚠ A `sign` the caller handed in wins: that is the seam a test drives this verb through.
+    // A `sign` the caller handed in wins: that is the seam a test drives this verb through.
     const outcome = await applyExtension(input, plan, {
       sign: seams.sign ?? (payer === null ? undefined : extendSigner(payer.signer)),
     });
     if (!outcome.recorded) {
-      // ⛔ THE STORAGE IS EXTENDED AND PAID FOR. What failed is telling the NMTS server, and saying
+      // The storage is extended and paid for. What failed is telling the NMTS server, and saying
       //    "the extension failed" would invite a second call — which pays again.
       throw new NmtsError(
         `EXTEND_RECORDED_LATE: the storage IS extended and paid for — transaction ${outcome.digest} — ` +
@@ -303,7 +303,7 @@ export async function mergeStorageResources(
 /**
  * Hand one storage resource to another Sui address. **This spends SUI** for the chain fee.
  *
- * ⛔ IT CANNOT BE UNDONE AND NO FILE GOES WITH IT. What goes is size and remaining time; the
+ * It cannot be undone and no file goes with it. What goes is size and remaining time; the
  *    account's files stay sealed with keys its NMTS key derives and are unreadable to whoever
  *    receives the resource. Nobody — NMTS included — can recall it.
  */
@@ -336,7 +336,7 @@ async function reshape(
         network: held.network,
         code: held.code,
         wallet,
-        // ⛔ READ, PRICED AND SIGNED AS ONE ADDRESS — the account's own wallet, or the one a caller
+        // Read, priced and signed as one address — the account's own wallet, or the one a caller
         //    named. A resource is only reshaped by the wallet that holds it.
         address: payer?.address ?? (await walletAddress(held.code, wallet)),
       },
@@ -350,13 +350,13 @@ async function reshape(
   });
 }
 
-/** The review fields every reshaping shares. ⚠ No WAL moves, and no balance was asked for. */
+/** The review fields every reshaping shares. No WAL moves, and no balance was asked for. */
 function reviewed({ address, feeMist }: StorageOpReview): Reviewed {
   const fee = feeMist === null ? null : feeMist.toString();
   return { dryRun: true, wal: "0", sui: fee, wallet: { address, wal: null, sui: null }, shortfall: null };
 }
 
-/** The paying wallet as an extension measured it. ⛔ An unread balance stays null, never 0. */
+/** The paying wallet as an extension measured it. An unread balance stays null, never 0. */
 function walletOf({ budget }: ExtendPlan): StorageWallet {
   const { walFrost: wal, suiMist: sui } = budget;
   return {
@@ -369,7 +369,7 @@ function walletOf({ budget }: ExtendPlan): StorageWallet {
 /**
  * Refuse a delegated call that spends from the wallet when its token was not minted to spend.
  *
- * ⛔ BEFORE THE SIGNATURE. For an extension the storage would already be paid for by the time the
+ * Before the signature. For an extension the storage would already be paid for by the time the
  *    server refused to write the new date down; for a purchase (`storage-buy.ts`) the business that
  *    minted the token said this account may not spend, and a purchase is spending. What the token
  *    was minted for is in the token, which this process holds — `currentDelegationScope` reads it,

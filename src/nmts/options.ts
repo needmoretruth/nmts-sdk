@@ -15,7 +15,7 @@ export interface NmtsOptions extends ServerOptions {
   /**
    * The storage network's relay this client writes through, instead of the network's own.
    *
-   * ⚠ ONE host, not a list: unlike reads there is nothing to fail over to.
+   * ONE host, not a list: unlike reads there is nothing to fail over to.
    */
   relay?: string | undefined;
   /**
@@ -23,7 +23,7 @@ export interface NmtsOptions extends ServerOptions {
    * Each must answer gRPC-web (Sui retired JSON-RPC in October 2026); `https://fullnode.mainnet.sui.io`
    * and `https://rpc-mainnet.suiscan.xyz` do, as do their testnet twins.
    *
-   * ⛔ IT REPLACES THE LIST rather than adding to it, exactly as `aggregators` does — somebody who
+   * It replaces the list rather than adding to it, exactly as `aggregators` does — somebody who
    *    names a node is saying *those*, and reaching a public mirror as well would send their
    *    traffic somewhere they did not choose.
    */
@@ -55,7 +55,7 @@ export interface NmtsOptions extends ServerOptions {
  * The fields that say where to talk and what to talk through, taken off a convenience maker's one
  * object.
  *
- * ⛔ SO THAT NO CREDENTIAL IS COPIED ONTO THE CLIENT. `Nmts.device({ accountCode, … })` takes one
+ * So that no credential is copied onto the client. `Nmts.device({ accountCode, … })` takes one
  *    flat object because that is what is pleasant to write; what the client keeps out of it is
  *    these, and the code goes to the root and nowhere else.
  */
@@ -89,7 +89,7 @@ function suiRpcList(named: string | readonly string[] | undefined): readonly str
 
 /** What the constructor does with the options it was handed, and the only thing it does with them. */
 export function useOptions(options: NmtsOptions): void {
-  // ⛔ AN OPTION THAT WOULD BE IGNORED IS A REFUSAL, not a shrug. The Node host finds the engine
+  // An Option that would be ignored is a refusal, not a shrug. The Node host finds the engine
   //    in the installed package, so a caller who named a URL for it was writing for the browser
   //    entry and is running on the other one.
   if (options.wasmUrl !== undefined && host().name !== "browser") {
@@ -101,8 +101,8 @@ export function useOptions(options: NmtsOptions): void {
     });
   }
   const suiRpc = suiRpcList(options.suiRpc);
-  // ⛔ WHERE THIS CLIENT TALKS AND WHAT IT TALKS THROUGH, TOLD TO THE PACKAGE THAT DOES THE
-  //    TALKING. Until this existed, `relay` and `suiRpc` were read by the browser host alone and
+  // Where this client talks and what it talks through, told to the package that does the
+  //    talking. Until this existed, `relay` and `suiRpc` were read by the browser host alone and
   //    were silently ignored on Node — a caller who named a relay watched their bytes go to the
   //    public one. Every host reads these now, and `fetch` is the whole of what a proxy needs.
   useReach({
@@ -111,11 +111,11 @@ export function useOptions(options: NmtsOptions): void {
     aggregators: options.aggregators,
     fetch: options.fetch,
   });
-  // ⛔ THE HOST IS THE RUNTIME'S AND THIS IS THE ONE SEAM TO IT. A host was registered when the
+  // The host is the runtime's and this is the one seam to it. A host was registered when the
   //    entry point was imported, long before any client existed; these are the things only a
   //    caller knows, and the host reads them when it is asked to do the thing that needs them.
   //
-  // ⚠ THE ADDRESSES ARE STILL WRITTEN HERE, because a page that builds its own `browserHost` and
+  // The addresses are still written here, because a page that builds its own `browserHost` and
   //   never makes a client reads them through this one; a client fills both, with the same values.
   useHostOptions({
     relay: options.relay,

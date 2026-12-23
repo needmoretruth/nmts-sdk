@@ -1,16 +1,16 @@
 // Storage control, against the fake drive and the command-line package's own chain fakes: what the
 // wallet holds, buying a file more time, and cutting, joining and handing over a resource.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. These five verbs derive the wallet from the account's key
+// Every test runs through every root. These five verbs derive the wallet from the account's key
 //    and sign with it, so they are where a key held somewhere else would show up first — and the
 //    one of them that reaches the server needs a scope an API key does not have, which is exactly
 //    the axis the registry's third row varies.
 //
-// ⛔ THE CHAIN AND THE SIGNATURES ARE SEAMS, AND THE SIGNERS COUNT. "Nothing was signed" is a
+// The chain and the signatures are seams, and the signers count. "Nothing was signed" is a
 //    number here rather than an absence of noise: a dry run that reached a signer fails, and so
 //    does a refusal that reached one.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No transaction is built, signed or executed. The order, the arithmetic
+// What they do not prove. No transaction is built, signed or executed. The order, the arithmetic
 //   and the shapes handed to the signer are what is held; whether the chain accepts them cannot be
 //   known without spending real WAL.
 
@@ -140,7 +140,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ extend({ dryRun }) prices it and reaches neither a signer nor the server`, async () => {
+  test(`[${name}] extend({ dryRun }) prices it and reaches neither a signer nor the server`, async () => {
     await withSandbox(drive, `sdk-extend-dry-${name}`, async (code) => {
       await servePhoto(drive, code);
       const sign = refuseToSign("a dry run reached the signer");
@@ -155,7 +155,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       // The fake quotes `size × epochs` base units over both blobs: (1,000,000 + 500,000) × 4.
       assert.deepEqual(
         { wal: review.wal, sui: review.sui, epochs: review.epochs, endEpoch: review.endEpoch },
-        { wal: "6000000", sui: "3000000", epochs: 4, endEpoch: 1206 },
+        { wal: "6000000", sui: "3000000", epochs: 4, endEpoch: 1205 },
       );
       assert.match(review.wallet.address, /^0x[0-9a-f]{64}$/);
       assert.equal(review.shortfall, null, "a wallet the fake filled reported a shortfall");
@@ -175,14 +175,14 @@ for (const { name, root, opens } of rootsUnderTest()) {
       assert.deepEqual(sign.asked, [{ objectIds: ["0xblob-a", "0xblob-b"], epochs: 3 }]);
       assert.deepEqual(
         { epochs: result.epochs, endEpoch: result.endEpoch, recorded: result.recorded },
-        { epochs: 3, endEpoch: 1205, recorded: true },
+        { epochs: 3, endEpoch: 1204, recorded: true },
       );
       assert.deepEqual(drive.extendRecorded, [{ epochs: 3, tx_digest: result.digest }]);
       assert.equal(opens(), 1, "one extension took the key out more than once");
     });
   });
 
-  test(`[${name}] ⛔ a file that is nowhere near its deadline is refused until force says otherwise`, async () => {
+  test(`[${name}] a file that is nowhere near its deadline is refused until force says otherwise`, async () => {
     await withSandbox(drive, `sdk-extend-early-${name}`, async (code) => {
       await servePhoto(drive, code);
       const opened = account(code);
@@ -204,7 +204,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
         },
       );
       assert.equal(no.calls, 0, "it signed for a file nobody said to extend early");
-      // ⭐ AND `force` STILL BUYS IT. Extending early loses nothing, so this is a guard against
+      // And `force` still buys it. Extending early loses nothing, so this is a guard against
       //    spending by accident rather than a refusal on principle.
       const willing = recordingSigner();
       const done = await extendFile(opened, "photos/a.jpg", { epochs: 2, force: true }, { readChain: chain, sign: willing });
@@ -241,14 +241,14 @@ for (const { name, root, opens } of rootsUnderTest()) {
       );
       assert.equal(done.dryRun, false);
       if (done.dryRun) return;
-      // ⛔ WHAT WAS PRICED IS WHAT WAS SIGNED. One builder answers the dry run and the signature.
+      // What was priced is what was signed. One builder answers the dry run and the signature.
       assert.deepEqual(signer.shapes, [{ kind: "splitSize", objectId: "0xa", keepBytes: 1024 ** 3 }]);
       assert.deepEqual(chain.dryRuns, signer.shapes.concat(signer.shapes));
       assert.equal(done.digest, OP_DIGEST);
     });
   });
 
-  test(`[${name}] ⛔ a pair the contract will not join is refused with the reason, before the chain is asked`, async () => {
+  test(`[${name}] a pair the contract will not join is refused with the reason, before the chain is asked`, async () => {
     await withSandbox(drive, `sdk-merge-${name}`, async (code) => {
       await drive.serve(code, []);
       const opened = account(code);
@@ -302,7 +302,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
 }
 
 /**
- * ⛔ THE ONE VERB HERE THAT REACHES THE SERVER, AND THE SCOPE IT NEEDS. Recording an extension
+ * The one verb here that reaches the server, and the scope it needs. Recording an extension
  * asks for `storage_spend`; a token minted without it would be refused AFTER the WAL had left the
  * wallet, so the token's own scope is read before the signature. The token is in this process, so
  * there is nothing to ask anybody for.

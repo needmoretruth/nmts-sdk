@@ -1,20 +1,20 @@
 // Who holds the NMTS key — the one thing that differs between a person's own program and a
 // business running this for other people, and the only place in the package where it differs.
 //
-// ⛔ EVERY VERB TAKES A ROOT, AND THERE ARE TWO ROOTS, NOT TWO SETS OF VERBS. Everything an account
+// Every verb takes a root, and there are two roots, not two sets of verbs. Everything an account
 //    can do is derived from its key, so the question "who holds it" has exactly one seam: which
 //    process the key is in. Splitting the verbs by mode instead would mean writing each one twice,
 //    and a verb written twice is a verb that ends up working for one holder and not the other.
-//    `test/roots.ts` walks every verb through both, so a verb that only works one way is a red test
+//    `test/roots.ts` walks every verb through both, so a verb that only works one way is a failing test
 //    rather than a discovery made by whoever tried it second.
 //
-// ⛔ A JAVASCRIPT STRING CANNOT BE ZEROED, so `withCode` does what a runtime with immutable strings
+// A JavaScript string cannot be zeroed, so `withCode` does what a runtime with immutable strings
 //    allows: it lends the code for one piece of work, keeps no reference of its own afterwards, and
 //    never stores what it opened. What is derived FROM the code is wiped — `withDataKey` in
 //    `session.ts` zeroes the derivation before it returns. The device root is the exception by
 //    definition: the caller handed it the code, so the caller's own object holds it.
 //
-// ⛔ NO SERVER AND NO NETWORK HERE. A root answers "who holds the key" and "who does the server
+// No server and no network here. A root answers "who holds the key" and "who does the server
 //    think is calling". Where to talk is `NmtsOptions`, because the same key is the same account on
 //    any server, and a root carrying an address would be a key that only worked against one.
 
@@ -32,12 +32,12 @@ export type RootMode = "device" | "managed";
 /**
  * Who the server is asked to believe is calling.
  *
- * ⛔ TWO KINDS, AND EVERY VERB TAKES EITHER. An API key belongs to the account it acts for; a
+ * Two kinds, and every verb takes either. An API key belongs to the account it acts for; a
  *    delegation token is signed by the business that account belongs to, and says how long and how
  *    far. Which credential opened the door is not a property of what is behind it — a verb that
  *    worked with one and not the other would be the key-holder law broken one layer along.
  *
- * ⚠ WHAT A DELEGATION TOKEN CANNOT REACH IS THE SERVER'S DECISION and is not guessed here. The
+ * What a delegation token cannot reach is the server's decision and is not guessed here. The
  *   acts that are about the account itself — erasing it, minting credentials, recovery, sharing,
  *   the support inbox — are refused there, and that refusal arrives as the same `NmtsError` every
  *   other refusal does. A list kept on this side would be a second copy, going quietly stale.
@@ -50,13 +50,13 @@ export type Identity =
  * A function that answers the CURRENT delegation token, asked before each request to the NMTS
  * server — the way an AWS credential provider is asked.
  *
- * ⛔ FOR A CLIENT THAT OUTLIVES ITS TOKEN. A token is minted for minutes; a client a business keeps
+ * For a client that outlives its token. A token is minted for minutes; a client a business keeps
  *    for one of its users lives for as long as the process does, and an upload can outlast a token
  *    on its own — after the storage is already paid for, with the file still to be named in the
  *    list. A string is fixed when the client is made; this is asked at the moment each request
  *    leaves, retries included, so it can answer a fresh token once the old one is near its end.
  *
- * ⚠ IT IS ASKED OFTEN — every request, and a verb makes several — so a source that mints over the
+ * It is asked often — every request, and a verb makes several — so a source that mints over the
  *   network should answer a token it holds until that one is close to running out. What it answers
  *   is not kept by this package.
  */
@@ -72,7 +72,7 @@ export interface Root {
 /**
  * What makes the server answer: an API key, or a delegation token, and exactly one of them.
  *
- * ⛔ NOT BOTH, AND THE TYPE IS WHERE THAT IS SAID. Two credentials in one object is a question
+ * Not both, and the type is where that is said. Two credentials in one object is a question
  *    about which of them a request carried, and a program whose author cannot answer that has made
  *    a decision about access without noticing.
  */
@@ -114,7 +114,7 @@ export type ManagedCredentials = {
 /**
  * The identity a pair of credentials names.
  *
- * ⛔ EXACTLY ONE, CHECKED AT RUN TIME AS WELL AS IN THE TYPE. The types are gone by the time a
+ * Exactly one, checked at run time as well as in the type. The types are gone by the time a
  *    program written in JavaScript — or one that built this object out of a configuration file —
  *    reaches here, and "both were given, so one was ignored" is not something to find out from
  *    which requests got through.
@@ -124,12 +124,12 @@ export function credentialIdentity(from: ServerCredential): Identity {
   const hasToken =
     typeof from.delegation === "function" || (typeof from.delegation === "string" && from.delegation.trim().length > 0);
   if (hasKey && hasToken) {
-    throw new NmtsError("Both an API key and a delegation token were given; a client speaks with one.", {
+    throw new NmtsError("Both an API key and a delegation token were given. A client speaks with one.", {
       exitCode: 2,
       nextStep: "Nothing was sent. Pass `apiKey` for the account's own key, or `delegation` for a token the business minted.",
     });
   }
-  // ⚠ An empty one is still the kind it is: the refusal a verb makes should name the credential
+  // An empty one is still the kind it is: the refusal a verb makes should name the credential
   //   that was asked for, not the one that was not.
   return from.delegation !== undefined
     ? { kind: "delegation", token: from.delegation }
@@ -145,7 +145,7 @@ const OPENED_NOTHING_NEXT_STEP =
 /**
  * A credential is text or it is a refusal.
  *
- * ⛔ THE REFUSAL NEVER CONTAINS THE VALUE. It names what was missing and what to do; a caller's log
+ * The refusal never contains the value. It names what was missing and what to do; a caller's log
  *    is not a place an account code should be able to reach.
  */
 export function requireText(value: unknown, what: string, nextStep: string): string {
@@ -175,7 +175,7 @@ export function deviceRoot(credentials: Credentials): Root {
 /**
  * The key is in a BUSINESS'S STORE: it sealed the code and opens it when something needs it.
  *
- * ⛔ ASKED EVERY TIME AND KEPT NOWHERE. This package holds no copy between calls, which is what
+ * Asked every time and kept nowhere. This package holds no copy between calls, which is what
  *    makes the business's own store the only place the code lives at rest: revoking it there ends
  *    the access, and a long-running process that was asked once does not go on holding it. The cost
  *    is one `openCode` per call, and the test registry counts exactly that.
@@ -202,13 +202,13 @@ export function managedRoot(source: ManagedCredentials): Root {
  * The scope bits a delegation token names, read out of the token this process is holding — or null
  * when there is nothing to read them from (an API key, or a token this version cannot parse).
  *
- * ⚠ IT IS NOT A CHECK THAT THE TOKEN IS VALID. Whether the signature holds and whether it has run
+ * It is not a check that the token is valid. Whether the signature holds and whether it has run
  *   out are the server's judgement and stay there; what is read here is what the business minted the
  *   token FOR, which is the one thing a caller can act on BEFORE spending. A token this cannot read
  *   is not a token anything may refuse on: every request before a signature already went through the
  *   server, which is the authority on what a token opens.
  *
- * ⚠ A `DelegationSource` has no token to read until it is asked, so this answers null for one;
+ * A `DelegationSource` has no token to read until it is asked, so this answers null for one;
  *   `currentDelegationScope` asks it.
  */
 export function delegationScope(identity: Identity): number | null {

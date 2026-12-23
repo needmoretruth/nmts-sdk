@@ -11,10 +11,10 @@
 //   BTCPAY_WEBHOOK_SECRET, BTCPAY_URL, BTCPAY_API_KEY, BTCPAY_STORE_ID   optional: POST /webhooks/btcpay
 //   MONERO_RPC_URL, MONERO_RPC_LOGIN, MONERO_CONFIRMATIONS               optional: POST /invoices/monero
 //
-// ⛔ ORDER: the customer's token → the ledger is not marked unpaid → `nmts.sponsor()` checks the bytes
+// ORDER: the customer's token → the ledger is not marked unpaid → `nmts.sponsor()` checks the bytes
 //    (sender, network, Walrus calls only, size, term, WAL, SUI) and signs → the ledger is charged
 //    with what the check measured. Anything refused is logged with its code and nothing is signed.
-// ⚠ Turning the money customers pay into the WAL and SUI this wallet spends is the business's own
+// Turning the money customers pay into the WAL and SUI this wallet spends is the business's own
 //   treasury work. NMTS neither converts nor holds anybody's coins.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";

@@ -1,24 +1,24 @@
 // `Nmts` — one account, opened once, and everything a program does with its storage.
 //
-// ⛔ THE ROOT IS THE FIRST ARGUMENT BECAUSE IT IS THE ONE DECISION THAT MATTERS. Who holds the
+// The root is the first argument because it is the one decision that matters. Who holds the
 //    account's key — this process, or a business's sealed store — is answered once, where the
 //    client is made, and every method below reads the same whichever answer it was. That is the
 //    whole of how this package keeps the rule that a verb must work the same for both; the two
 //    convenience makers are named after the two answers so the choice cannot be made by accident.
 //
-// ⛔ THE CONSTRUCTOR DOES NO WORK. It keeps the root and the options and nothing else happens
+// The constructor does no work. It keeps the root and the options and nothing else happens
 //    until the first call, so making one is free, making one with a bad code fails on the first
 //    call rather than in a constructor that cannot be awaited, and a server that is down is a
 //    failure of the call that needed it.
 //
-// ⛔ EVERY METHOD IS THE COMMAND-LINE TOOL'S CODE with the terminal taken off: `list` is `nmts ls`,
+// Every method is the command-line tool's code with the terminal taken off: `list` is `nmts ls`,
 //    `put` is `nmts put`, `extend` is `nmts extend`, and the storage resource this key's wallet
 //    holds is reshaped by the three the tool spells `nmts wallet storage split|merge|transfer` —
 //    the same functions, called by a program instead of a person. Where this file decides something
 //    the tool decides by asking a person — spending, reading a code from the environment — the
 //    decision is the caller's, made by calling the method, and the README says so at the top.
 //
-// ⚠ WHAT IS NOT A METHOD LIVES IN `nmts/`, and this file is still the name both entry points and
+// What is not a method lives in `nmts/`, and this file is still the name both entry points and
 //   the gateway import: the option shapes, the weak map the gateway reads a client's account out
 //   of, and the two things `put` needs before it starts. The wallet's methods (which wallet pays,
 //   storage resources, buying, sponsoring, prices) are `nmts/wallet.ts`, a base class this one
@@ -81,10 +81,10 @@ export class Nmts extends NmtsWallet {
   }
 
   /**
-   * A BUSINESS's own client: its Platform doors, and the tokens it mints for its users. ⛔ It
+   * A BUSINESS's own client: its Platform doors, and the tokens it mints for its users. It
    * refuses by name in a page, where its signing key would be handed to everyone (`businessClient`).
-   * ⚠ Of the addresses only `server` means anything: no Platform door touches a chain, the storage
-   * network or the engine. ⛔ `fetch` is read too, so a business's proxy has no road round it.
+   * Of the addresses only `server` means anything: no Platform door touches a chain, the storage
+   * network or the engine. `fetch` is read too, so a business's proxy has no road round it.
    */
   static business(credentials: BusinessCredentials & NmtsOptions): Business {
     useOptions(optionsOf(credentials));
@@ -99,13 +99,13 @@ export class Nmts extends NmtsWallet {
    * and `app` scopes the signature to one product; both are inside what the person signs.
    */
   static async fromWallet(input: WalletCredentials & NmtsOptions): Promise<Nmts> {
-    // ⛔ BEFORE THE FIRST REQUEST, not in the constructor below: finding the slot is a request, and
+    // Before the first request, not in the constructor below: finding the slot is a request, and
     //    it went round the caller's `fetch` (found 2026-09-20 by signing in through Tor).
     useOptions(optionsOf(input));
     return new Nmts(deviceRoot(await credentialsFromWallet(input)), optionsOf(input));
   }
 
-  /** A brand-new NMTS key, made here. ⛔ Nothing is sent or stored; embedded, the business never sees it. */
+  /** A brand-new NMTS key, made here. Nothing is sent or stored; embedded, the business never sees it. */
   static newAccountCode(): Promise<string> {
     return newAccountCode();
   }
@@ -154,7 +154,7 @@ export class Nmts extends NmtsWallet {
    * The wallets that open this account: which they are, attaching one, taking one off, and the
    * sealed copy of one that the recovery tool opens with a signature.
    *
-   * ⛔ ATTACHING ONE LETS WHOEVER HOLDS THAT WALLET OPEN EVERY FILE IN THIS ACCOUNT, from any
+   * Attaching one lets whoever holds that wallet open every file in this account, from any
    *    machine, until it is removed — and removal is "from now on", not "as if it never knew".
    *    On a managed root these refuse by name: where the business holds the key, its own sealed
    *    store is already that road.
@@ -209,7 +209,7 @@ export class Nmts extends NmtsWallet {
    * Move files and folders to the trash, where they can be restored for thirty days. A folder takes
    * everything under it.
    *
-   * ⚠ THE STORAGE IS STILL PAID FOR until the thirty days run out — this is a deletion the account
+   * The storage is still paid for until the thirty days run out — this is a deletion the account
    *   can undo, and nothing in this package destroys a stored file for good.
    */
   async remove(paths: string | readonly string[]): Promise<RemoveResult> {
@@ -302,7 +302,7 @@ export class Nmts extends NmtsWallet {
     return links.revokeAllLinksOf(this.#account());
   }
 
-  /** Seal one file to another account's public code and send it. ⛔ Calling is the decision; an opened share cannot be recalled. */
+  /** Seal one file to another account's public code and send it. Calling is the decision; an opened share cannot be recalled. */
   async share(path: string, publicCode: string, options: ShareOptions = {}): Promise<SentShare> {
     return shareFile(this.#account(), path, publicCode, options);
   }

@@ -2,15 +2,15 @@
 // take back. The command-line tool's own functions (`nmts share · shares · receive · unshare`),
 // with the terminal taken off (spec 2026-09-20 unit C).
 //
-// ⛔ THE SAME ON EVERY ROOT. The key opens the file and seals it to the recipient, so whoever holds
+// The same on every root. The key opens the file and seals it to the recipient, so whoever holds
 //    the key shares the same way: a device key, a business's sealed store, or a delegation token
 //    beside the key. A token sends only with its `share` bit and the code's proof, and the proof is
 //    made here from the key, per request, and sent on the two sending requests alone.
 //
-// ⛔ CALLING `share` IS THE DECISION. The command asks its person `--yes` first; a program decides
+// Calling `share` is the decision. The command asks its person `--yes` first; a program decides
 //    by calling, and a share cannot be recalled once opened, so the docs say so beside the verb.
 //
-// ⚠ A REFUSAL ARRIVES AS THE SERVER'S `ServerError`, with its `code`: `DELEGATION_SCOPE` when a
+// A refusal arrives as the server's `ServerError`, with its `code`: `DELEGATION_SCOPE` when a
 //   token lacks the `share` bit, `PUBLIC_CODE_REVOKED` when the recipient revoked that code, and
 //   `AGENT_VERIFY_REQUIRED` when an API key sends without a person's recent check (it stays so).
 
@@ -95,7 +95,7 @@ async function accountOf(held: Held, withProof: boolean): Promise<ShareAccount> 
     code: held.code,
     accountId: held.accountId,
     network: held.network,
-    // ⛔ ONLY WHERE A SHARE LEAVES. The proof is the code's own act; a door that does not ask for
+    // Only where a share leaves. The proof is the code's own act; a door that does not ask for
     //    it is not handed it.
     ...(withProof ? { accountProof: (await registrationProofOf(held.code)).authSecret } : {}),
   };
@@ -103,7 +103,7 @@ async function accountOf(held: Held, withProof: boolean): Promise<ShareAccount> 
 
 /** Seal one file of this account to `publicCode` and send it. A share cannot be recalled once opened. */
 export async function shareFile(opened: Opened, path: string, publicCode: string, options: ShareOptions = {}): Promise<SentShare> {
-  // ⛔ THE CODE IS CHECKED HERE, BEFORE THE NETWORK: a typo must not become a question to the server
+  // The code is checked here, before the network: a typo must not become a question to the server
   //    about somebody who might exist.
   const recipient = addressFromTyped(await loadCrypto(), publicCode);
   return withAccount(opened, async (held) => {
@@ -115,7 +115,7 @@ export async function shareFile(opened: Opened, path: string, publicCode: string
 /**
  * `put(file, { shareWith })` stored the file and then a share failed.
  *
- * ⛔ THE UPLOAD STAYS, AND THIS SAYS SO. The money is spent and the file is in the account; undoing
+ * The upload stays, and this says so. The money is spent and the file is in the account; undoing
  *    it because a share failed would lose what the caller paid for. `upload` is what `put` would
  *    have answered, `shared` the shares that did go, `failedFor` the code that did not, and `cause`
  *    the refusal itself.

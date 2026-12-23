@@ -1,13 +1,13 @@
 // `put()`'s wiring, driven through the real seal-buy-push-record path against fakes.
 //
-// ⛔ THE RAIL IS THE COMMAND-LINE PACKAGE'S OWN FAKE: a server that sells one reservation and a
+// The rail is the command-line package's own fake: a server that sells one reservation and a
 //    relay that refuses bytes that are not the blob it was told to expect. The file list is the
 //    fake drive's, so what this proves is that the file ends up NAMED — a paid-for file the list
 //    does not name is invisible, and the whole point of the last step.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. An upload is the one thing here that spends, so a rail
+// Every test runs through every root. An upload is the one thing here that spends, so a rail
 //    that worked for one key holder and not the other would be money lost in whichever one nobody
-//    tried. The registry in `roots.ts` is what makes that a red test.
+//    tried. The registry in `roots.ts` is what makes that a failing test.
 
 import { strict as assert } from "node:assert";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -97,10 +97,10 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  // ⛔ WITH NO AUTONOMY MODE ON, which is what this host holds: a bare "overwrite" from a command
+  // With no autonomy mode on, which is what this host holds: a bare "overwrite" from a command
   //    line would be renamed here, so an overwrite that lands proves the call went down as the
   //    program's own choice.
-  test(`[${name}] ⛔ onCollision "overwrite" keeps the name and sends the file that held it to the trash`, async () => {
+  test(`[${name}] onCollision "overwrite" keeps the name and sends the file that held it to the trash`, async () => {
     await withSandbox(drive, `sdk-put-overwrite-${name}`, async (code) => {
       await drive.serve(code, [entry({ id: "i0", name: "hello.txt", size: 3 })]);
       const opened = account(code);
@@ -127,7 +127,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ an onCollision that is neither word is refused before the key is taken out`, async () => {
+  test(`[${name}] an onCollision that is neither word is refused before the key is taken out`, async () => {
     await withSandbox(drive, `sdk-put-badcollide-${name}`, async (code) => {
       const { rail, calls } = railThat();
       const asked: PutOptions = JSON.parse('{"onCollision":"overwite"}');
@@ -137,7 +137,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a destination that does not exist stops before anything is sealed or bought`, async () => {
+  test(`[${name}] a destination that does not exist stops before anything is sealed or bought`, async () => {
     await withSandbox(drive, `sdk-put-nofolder-${name}`, async (code) => {
       const opened = account(code);
       const { rail, calls } = railThat();
@@ -147,7 +147,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ an option only the wallet rail has is refused, never quietly ignored`, async () => {
+  test(`[${name}] an option only the wallet rail has is refused, never quietly ignored`, async () => {
     await withSandbox(drive, `sdk-put-walletonly-${name}`, async (code) => {
       const opened = account(code);
       const { rail, calls } = railThat();
@@ -175,7 +175,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a thumbnail for a file that is not a video is refused before anything is read`, async () => {
+  test(`[${name}] a thumbnail for a file that is not a video is refused before anything is read`, async () => {
     await withSandbox(drive, `sdk-put-thumbnotvideo-${name}`, async (code) => {
       const nmts = new Nmts(root({ accountCode: code, apiKey: KEY }), { server: drive.base, network: "testnet" });
       const bytes = new TextEncoder().encode("notes");
@@ -195,7 +195,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       await assert.rejects(putSource(opened, bytesSource(new Uint8Array(3)), "", {}, rail), /no name/);
       assert.equal(calls.reserve, 0);
       assert.deepEqual(drive.calls, []);
-      // ⛔ AND WITHOUT TAKING THE KEY OUT. An upload refused for its own arguments is not a reason
+      // And without taking the key out. An upload refused for its own arguments is not a reason
       //    to open a business's sealed store.
       assert.equal(opens(), 0, "the key was taken out for an upload that was refused for its name");
     });

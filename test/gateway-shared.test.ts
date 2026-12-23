@@ -1,7 +1,7 @@
 // What a gateway keeps apart from the answers `bucket(name)` gives: uploads in pieces, `forget`,
 // the limits, and the server it listens on.
 //
-// ⛔ WHY. The staging of the first client a bucket was answered with used to be carried into every
+// WHY. The staging of the first client a bucket was answered with used to be carried into every
 //    later one, so a finish was stored with that first client's token — refused once it expired —
 //    and, after a bucket was handed to another user, in the first user's account.
 
@@ -24,7 +24,7 @@ async function stage(host: string, key: string, text: string): Promise<{ id: str
   return { id, list: `<CompleteMultipartUpload><Part><PartNumber>1</PartNumber><ETag>${part.headers.get("etag") ?? ""}</ETag></Part></CompleteMultipartUpload>` };
 }
 
-test("⛔ a finish is stored through the client the bucket has now, not the one the upload began with", async () => {
+test("a finish is stored through the client the bucket has now, not the one the upload began with", async () => {
   await withSandbox(drive(), "sdk-gateway-renewed", async (code) => {
     await drive().serve(code, []);
     // The same account twice: the second is what a backend hands back once the first one's token ran out.
@@ -51,7 +51,7 @@ test("⛔ a finish is stored through the client the bucket has now, not the one 
   });
 });
 
-test("⛔ a bucket bound to another account neither finishes nor lists the first account's uploads", async () => {
+test("a bucket bound to another account neither finishes nor lists the first account's uploads", async () => {
   await withSandbox(drive(), "sdk-gateway-rebound", async (code) => {
     await drive().serve(code, []);
     const bobsCode = await generateCode();
@@ -103,7 +103,7 @@ test("forget(name) drops the remembered answer at once, so the next request asks
   }
 });
 
-test("⛔ the limits are whole numbers of at least one, and maxObjectBytes is enforced", async () => {
+test("the limits are whole numbers of at least one, and maxObjectBytes is enforced", async () => {
   for (const bad of [0, -1, 1.5, Number.NaN]) {
     assert.throws(
       () => createS3Gateway({ credentials: [PAIR], bucket: () => null, maxObjectBytes: bad }),
@@ -129,10 +129,10 @@ test("⛔ the limits are whole numbers of at least one, and maxObjectBytes is en
   });
 });
 
-// ⛔ NODE ENDS ANY REQUEST STILL ARRIVING AFTER 300 SECONDS, which ends every upload a client cannot
+// Node ends any request still arriving after 300 seconds, which ends every upload a client cannot
 //    send in five minutes. The gateway's own server turns that off and keeps the limit on headers;
 //    a body that stops arriving is the handler's to drop (tested with the command-line gateway).
-// ⛔ AND IT ASKS BEFORE `100 Continue`: an upload that expects it hears nothing until the continue
+// And it asks before `100 Continue`: an upload that expects it hears nothing until the continue
 //    check has run, and one it refuses never sends its body.
 test("the gateway's own server has no whole-request limit, keeps the header limit, and checks before 100 Continue", async () => {
   const seen: string[] = [];

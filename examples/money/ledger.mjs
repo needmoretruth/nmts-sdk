@@ -6,7 +6,7 @@
 // the operator signs for that customer is charged here first, and refused when either runs out.
 // That is the usage limit: one customer cannot spend what another paid for.
 //
-// ⚠ Turning a customer's payment into WAL and SUI is the business's own treasury work. NMTS
+// Turning a customer's payment into WAL and SUI is the business's own treasury work. NMTS
 //   neither converts nor holds anybody's coins.
 //
 //   node examples/money/ledger.mjs status <customer>      what is left
@@ -66,7 +66,7 @@ export class Ledger {
     return this.state.customers[id];
   }
 
-  /** Add a payment. ⛔ Idempotent on `eventId`: a provider that retries a webhook does not pay twice. */
+  /** Add a payment. Idempotent on `eventId`: a provider that retries a webhook does not pay twice. */
   credit({ eventId, customer, mibEpochs, suiMist }) {
     this.#reload();
     if (this.state.events[eventId] !== undefined) return { credited: false, why: "already credited" };
@@ -104,7 +104,7 @@ export class Ledger {
     return { ok: true, need };
   }
 
-  /** Charge what was signed. ⚠ Charged at signing, the most it can cost: an unsubmitted signature is not refunded. */
+  /** Charge what was signed. Charged at signing, the most it can cost: an unsubmitted signature is not refunded. */
   charge(customer, spends) {
     const verdict = this.judge(customer, spends);
     if (!verdict.ok) return verdict;

@@ -1,12 +1,12 @@
 // A `Blob` as the bytes of an upload: what a page has instead of a path.
 //
-// ⛔ IT GOES THROUGH THE REAL UPLOAD, NOT THROUGH THE SOURCE ALONE. What has to be true is that a
+// It goes through the real upload, not through the source alone. What has to be true is that a
 //    file handed over as a `Blob` ends up sealed, paid for and NAMED in the list exactly as the
 //    same bytes handed over as an array — so the test is the seal-buy-push-record path with the
 //    source swapped, against the same fakes `put.test.ts` uses.
 //
-// ⛔ AND THROUGH EVERY ROOT, like every verb: who holds the account's key changes nothing about
-//    where the bytes came from, and the registry in `roots.ts` is what makes that a red test.
+// And through every root, like every verb: who holds the account's key changes nothing about
+//    where the bytes came from, and the registry in `roots.ts` is what makes that a failing test.
 
 import { strict as assert } from "node:assert";
 import { after, before, test } from "node:test";
@@ -51,7 +51,7 @@ test("what comes out is what went in, whole and in order", async () => {
   const source = blobSource(new Blob([bytes]), "big.bin");
   assert.equal(source.size, bytes.length);
   assert.equal(source.name, "big.bin");
-  // ⛔ More than one read chunk, on purpose: a source that only ever yielded its first slice would
+  // More than one read chunk, on purpose: a source that only ever yielded its first slice would
   //    pass a one-megabyte test and truncate every real file.
   assert.deepEqual(await drain(source), bytes);
 });
@@ -101,9 +101,9 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ put() takes each shape of input by the name it was given, and prices it the same`, async () => {
+  test(`[${name}] put() takes each shape of input by the name it was given, and prices it the same`, async () => {
     await withSandbox(drive, `sdk-putinput-${name}`, async (code) => {
-      // ⛔ `dryRun` ON PURPOSE: what is under test is which bytes and which NAME `put()` took out
+      // `dryRun` on purpose: what is under test is which bytes and which NAME `put()` took out
       //    of each shape, and a review answers both without a relay, a chain or a credit spent.
       const client = new Nmts(root({ accountCode: code, apiKey: KEY }), {
         server: drive.base,

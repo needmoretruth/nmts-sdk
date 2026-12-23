@@ -39,7 +39,7 @@ const customers = new Map([
 ]);
 
 const gateway = createS3Gateway({
-  // ⛔ `buckets` is the wall between customers: Alice's pair is refused for every bucket but hers,
+  // `buckets` is the wall between customers: Alice's pair is refused for every bucket but hers,
   //    with the same answer whether or not the other bucket exists.
   credentials: [...customers].map(([bucket, c]) => ({
     accessKeyId: c.accessKeyId,

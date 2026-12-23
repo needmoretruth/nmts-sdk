@@ -1,9 +1,9 @@
 // `get()` and `getTo()` against the fake drive and a fake aggregator: the wire and the crypto.
 //
-// ⛔ EVERY FAILURE CASE ALSO ASSERTS THAT NOTHING CAME BACK. A `Uint8Array` is a claim that it is
+// Every failure case also asserts that nothing came back. A `Uint8Array` is a claim that it is
 //    the file; a half-right one makes that claim silently.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. Fetching a file is the same work whether the key is on the
+// Every test runs through every root. Fetching a file is the same work whether the key is on the
 //    reader's own machine or in a business's sealed store, and the registry in `roots.ts` holds it
 //    to that — including how often the store is opened for one call.
 
@@ -106,7 +106,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a part that will not open returns nothing, and getTo() leaves no file`, async () => {
+  test(`[${name}] a part that will not open returns nothing, and getTo() leaves no file`, async () => {
     await withSandbox(drive, `sdk-get-tampered-${name}`, async (code) => {
       const plaintext = new Uint8Array(2000).fill(7);
       await serve(code, "x.bin", plaintext);

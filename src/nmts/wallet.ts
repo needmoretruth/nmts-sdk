@@ -3,7 +3,7 @@
 // another device's upload so this wallet pays for it, and the prices and balances a program reads
 // before it has an account at all.
 //
-// ⛔ A BASE CLASS, NOT A SECOND OBJECT. `Nmts` extends it, so every method here is a method of the
+// A base class, not a second object. `Nmts` extends it, so every method here is a method of the
 //    one client a program holds (`nmts.extend(…)`, `Nmts.price(…)`), and the README and AGENTS.md
 //    still describe one class. It is its own file because `nmts.ts` passed the 400 lines
 //    `check:size` allows once the money paths came in (plan 2026-11-10 §1). The account each method
@@ -60,7 +60,7 @@ export class NmtsWallet {
 
   /**
    * Buy one stored file more time. **This spends WAL and SUI** from the paying wallet; `dryRun: true`
-   * only prices it. ⛔ What a wallet you hold paid for, that wallet extends: pass the same `pay`.
+   * only prices it. What a wallet you hold paid for, that wallet extends: pass the same `pay`.
    */
   async extend(path: string, options: storageControl.ExtendOptions = {}) {
     return storageControl.extendFile(insidesOf(this).opened(), path, options);
@@ -85,7 +85,7 @@ export class NmtsWallet {
     return storageControl.mergeStorageResources(insidesOf(this).opened(), idA, idB, options);
   }
 
-  /** Hand a storage resource to a Sui address. **This spends SUI.** ⛔ It cannot be undone; no file goes with it. */
+  /** Hand a storage resource to a Sui address. **This spends SUI.** It cannot be undone; no file goes with it. */
   async transferStorage(id: string, to: string, options: storageControl.StorageOpOptions = {}) {
     return storageControl.transferStorageResource(insidesOf(this).opened(), id, to, options);
   }

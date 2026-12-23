@@ -20,6 +20,9 @@ const fake: Server = createServer((req, res) => {
   // An account with no file list yet: `list()` answers [] from this.
   res.end(JSON.stringify({ state: "absent" }));
 });
+// No idle close: Node drops a kept-alive socket after 5 s, and under a loaded run the next
+//    request meets the close as `fetch failed` (cli/test/local-server.ts has the whole account).
+fake.keepAliveTimeout = 0;
 await new Promise<void>((resolve) => fake.listen(0, "127.0.0.1", resolve));
 const address = fake.address();
 if (address === null || typeof address !== "object") throw new Error("fake server did not bind");

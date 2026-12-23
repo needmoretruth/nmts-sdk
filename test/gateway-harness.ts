@@ -72,6 +72,9 @@ export async function serveFile(code: string, name: string, plaintext: Uint8Arra
  */
 export async function mounted(gateway: S3Gateway): Promise<{ host: string; stop: () => Promise<void> }> {
   const server: Server = createServer(gateway.handler);
+  // No idle close: Node drops a kept-alive socket after 5 s, and under a loaded run the next
+  //    request meets the close as `fetch failed` (cli/test/local-server.ts has the whole account).
+  server.keepAliveTimeout = 0;
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("the test server bound no port");
@@ -136,7 +139,7 @@ export interface PutCall {
  * account's list, as a real upload leaves it — the gateway reads the list back for the tag it
  * answers with.
  *
- * ⚠ `put` SPENDS, and the rail that spends is judged in `put.test.ts`. Replaced on this one
+ * `put` SPENDS, and the rail that spends is judged in `put.test.ts`. Replaced on this one
  *   instance, the question left is the gateway's own: what arrives at the verb.
  */
 export function recordPuts(client: Nmts, code: string): PutCall[] {
@@ -152,7 +155,7 @@ export function recordPuts(client: Nmts, code: string): PutCall[] {
         : e,
     );
     const id = `item-${calls.length}`;
-    // ⚠ ONE VERSION ON FROM WHAT IS SERVED. A different list at a version the client has already
+    // One version on from what is served. A different list at a version the client has already
     //   seen is a fork, and the client refuses it — which is right, and not what this is testing.
     const current: unknown = await (await fetch(`${started.base}/v1/manifest`)).json();
     const seq = Reflect.get(typeof current === "object" && current !== null ? current : {}, "seq");

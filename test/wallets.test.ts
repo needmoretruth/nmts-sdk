@@ -1,14 +1,14 @@
 // The wallets one NMTS key opens: what `wallets()` finds, what `setActiveWallet()` moves, and
 // which of them a wallet-paid `put()` signs with.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH, AND ALL THREE FAIL QUIETLY. A walk that stops one wallet too
+// What these are written to catch, and all three fail quietly. A walk that stops one wallet too
 //    early reports a funded wallet as one that does not exist. A number written to the wrong place
 //    pays from one address on one device and another on the next. And an upload that priced one
 //    wallet and signed with another spends from a balance nobody was shown. Nothing throws in any
 //    of the three — a number is simply wrong — so each is driven here with a chain that answers
 //    from a table and a sealed list this test wrote itself.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. Which wallet pays is the ACCOUNT's, so it must read and
+// Every test runs through every root. Which wallet pays is the ACCOUNT's, so it must read and
 //    write the same whether the key is in this process or in a business's sealed store; the
 //    registry in `roots.ts` runs each one both ways and counts how often the key is taken out.
 
@@ -110,7 +110,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       assert.deepEqual([moved.index, moved.changed], [2, true]);
       assert.equal(moved.address, await walletAddress(code, 2));
 
-      // ⛔ AND THE NEXT READ AGREES. The number went into the sealed list, so asking the account
+      // And the next read agrees. The number went into the sealed list, so asking the account
       //    which address pays now answers the wallet that was just named — on any device.
       assert.equal(await nmts.walletAddress(), await walletAddress(code, 2));
       assert.equal(await nmts.walletAddress({ index: 0 }), await walletAddress(code, 0));
@@ -121,12 +121,12 @@ for (const { name, root, opens } of rootsUnderTest()) {
         rows.map((row) => row.index),
         [0, 1, 2],
       );
-      // ⛔ SAYING IT AGAIN WRITES NOTHING. A version bump every other device downloads is not free.
+      // Saying it again writes nothing. A version bump every other device downloads is not free.
       assert.equal((await nmts.setActiveWallet(2)).changed, false, "an unchanged choice was written again");
     });
   });
 
-  test(`[${name}] ⛔ a wallet-paid put signs with the wallet the account pays from`, async () => {
+  test(`[${name}] a wallet-paid put signs with the wallet the account pays from`, async () => {
     await withSandbox(drive, `sdk-wallets-put-${name}`, async (code) => {
       await drive.serve(code, []);
       await setActiveWallet(account(code), 1);
@@ -164,7 +164,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a number that is not a wallet number, and an account with no list, are refused`, async () => {
+  test(`[${name}] a number that is not a wallet number, and an account with no list, are refused`, async () => {
     await withSandbox(drive, `sdk-wallets-refuse-${name}`, async (code) => {
       const opened = account(code);
       for (const asked of [1.5, -1, 2 ** 31]) {
@@ -175,7 +175,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
         assert.ok(failure instanceof NmtsError, `wallet ${asked} was accepted`);
         assert.equal(failure.exitCode, 2);
       }
-      // ⛔ REFUSED BEFORE ANYTHING WAS OPENED: a business's sealed store is not unsealed for a call
+      // Refused before anything was opened: a business's sealed store is not unsealed for a call
       //    that was never going to run.
       assert.equal(opens(), 0, "a number that is not a wallet number took the key out");
 
@@ -191,7 +191,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a list that cannot be read refuses rather than answering the first wallet`, async () => {
+  test(`[${name}] a list that cannot be read refuses rather than answering the first wallet`, async () => {
     await withSandbox(drive, `sdk-wallets-unread-${name}`, async (code) => {
       // The server is holding a list this account's key does not open, so the number that says
       // which wallet pays cannot be read at all.
@@ -201,7 +201,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
         () => null,
         (error: unknown) => error,
       );
-      // ⛔ AN ADDRESS NOBODY CHOSE IS WHERE COINS GO MISSING. "Wallet 0" is not an answer to "which
+      // An address nobody chose is where coins go missing. "Wallet 0" is not an answer to "which
       //    wallet does this account pay from" when nobody could read the answer.
       assert.ok(failure instanceof NmtsError, "an unreadable list produced an address anyway");
       // Naming a wallet still works: numbers come from the key, and that one asks nobody anything.

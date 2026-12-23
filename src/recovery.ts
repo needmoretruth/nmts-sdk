@@ -1,12 +1,12 @@
 // The recovery list, for a program: the file `nmts recovery-list` writes, and the switch that has
 // each small wallet upload carry a copy of it to the storage network (spec 2026-09-20 unit B).
 //
-// ⛔ THE SAME FOR EVERY ROOT. The three recovery doors ask for the account code's proof beside the
+// The same for every root. The three recovery doors ask for the account code's proof beside the
 //    credential — an API key or a delegation token alike — and the proof comes out of the code the
 //    root hands over for this one call. A business that holds the key and a person who holds it
 //    get the same file and flip the same switch.
 //
-// ⛔ THE LIST IS THE COMMAND LINE'S, BYTE FOR BYTE. Building it is `makeRecoveryList` in the
+// The list is the command line's, byte for byte. Building it is `makeRecoveryList` in the
 //    command-line package; this file only opens the account and names what comes back.
 
 import {
@@ -59,7 +59,7 @@ async function accountOf(held: Held): Promise<RecoveryAccount> {
 /**
  * Build the recovery list and tell the server its number, as `nmts recovery-list` does.
  *
- * ⚠ KEEPING THE FILE IS THE CALLER'S. The server is told a list was kept here (`kind: local`), so
+ * Keeping the file is the caller's. The server is told a list was kept here (`kind: local`), so
  *   the account screen counts it; where the bytes go is up to whoever called.
  */
 export async function recoveryListOf(opened: Opened): Promise<RecoveryList> {

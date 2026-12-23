@@ -1,19 +1,19 @@
 // An account's public codes: the values other accounts send files to.
 //
-// ⛔ ONE KEY, NUMBERED CODES. Every code is derived from the account's NMTS key at a number — 0 is
+// One key, numbered codes. Every code is derived from the account's NMTS key at a number — 0 is
 //    the one every account starts with — so there is nothing to generate and nothing to store. An
 //    account holds one to three live codes (a Platform user exactly one), makes a new one at the next
 //    number, and revokes one for good; which ceilings apply is the server's answer, read by `list`.
 //
-// ⛔ EVERY VERB BORROWS THE KEY ONCE, on every root. The codes come from the key, so a caller that
+// Every verb borrows the key once, on every root. The codes come from the key, so a caller that
 //    holds it — this process, a business's sealed store, or a device beside a delegation token —
 //    lists, makes and revokes them the same way: a feature works the same whoever holds the key. The functions underneath are the
 //    command-line tool's own (`nmts public-code list · new · revoke`), with the terminal taken off.
 //
-// ⛔ AN IDENTITY IS NEVER TAKEN FROM THE CALLER. What `create` publishes is what the key derives at
+// An identity is never taken from the caller. What `create` publishes is what the key derives at
 //    that number; there is no form of it that sends bytes somebody handed in.
 //
-// ⚠ A REFUSAL ARRIVES AS THE SERVER'S `ServerError`, with its `code` to branch on:
+// A refusal arrives as the server's `ServerError`, with its `code` to branch on:
 //   `TOO_MANY_LIVE_CODES`, `PUBLIC_CODE_DAY_CAP`, `LAST_LIVE_CODE`, `PLATFORM_REPLACE_ONLY`,
 //   `BUSINESS_DAY_CAP` (a Platform user's business gave out its day of new codes), and
 //   `DELEGATION_SCOPE` for a token without the `share` bit.
@@ -162,12 +162,12 @@ export async function identityAt(code: string, index: number): Promise<PublicCod
 /**
  * Where the three code doors go, and with what.
  *
- * ⛔ A DELEGATION TOKEN SENDS THE CODE'S PROOF ON ALL THREE. The token is its business's
+ * A delegation token sends the code's proof on all three. The token is its business's
  *    permission and the proof is the key holder's act, made here from the borrowed key and sent
  *    straight to the server. The server asks for both, so a business holding the token alone can
  *    neither publish nor replace its user's code. Until 2026-11-11 these verbs refused a token, and
  *    a device whose business held no key had no road to a code of its own.
- * ⚠ An API key needs no proof here, so none is made: the derivation is slow and would buy nothing.
+ * An API key needs no proof here, so none is made: the derivation is slow and would buy nothing.
  */
 async function doorOf(opened: Opened, held: Held): Promise<CodeDoor> {
   if (opened.root.identity.kind !== "delegation") return { server: held.server, token: held.bearer };

@@ -8,7 +8,7 @@
 //   3. HMAC-SHA256 of signed_payload with the endpoint secret (`whsec_…`);
 //   4. compare in constant time with each `v1`, then refuse a timestamp outside the tolerance
 //      (Stripe's libraries default to 5 minutes; 0 would turn the check off, so it is refused).
-// ⚠ The body must be the raw bytes Stripe sent. Parsing and re-serialising the JSON breaks it.
+// The body must be the raw bytes Stripe sent. Parsing and re-serialising the JSON breaks it.
 //
 // Environment: STRIPE_WEBHOOK_SECRET (the endpoint's `whsec_…`).
 // The customer is the Checkout Session's `client_reference_id`: set it to your own customer id when

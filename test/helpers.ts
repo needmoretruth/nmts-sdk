@@ -1,10 +1,10 @@
 // What these tests share: the command-line package's own fakes, and a storage-network aggregator.
 //
-// ⛔ THE FAKE DRIVE IS THE COMMAND-LINE PACKAGE'S, NOT A COPY. It enforces the compare-and-swap on
+// The fake drive is the command-line package's, not a copy. It enforces the compare-and-swap on
 //    the file list and pages the object listing, and it answers only routes the real server has.
 //    A second copy here would drift from it on the day one of them learns a new refusal.
 //
-// ⛔ THE AGGREGATOR IS SEPARATE BECAUSE IT IS A SEPARATE HOST. Stored bytes are read from the
+// The aggregator is separate because it is a separate host. Stored bytes are read from the
 //    storage network, not from the NMTS server, and a fake that served both from one address would
 //    let a reader that asked the wrong host pass.
 
@@ -20,7 +20,7 @@ export type { FakeDrive } from "../../cli/test/fake-drive.ts";
 // from the wire, so a client that signed the wrong path, method or body is refused here as well.
 export { platformState, resetPlatform } from "../../cli/test/fake-platform.ts";
 // The two permanent doors, answered by that same server: erasing rows for good, and destroying the
-// treasury's storage under a file. ⚠ Both refuse a credential that arrives without the account
+// treasury's storage under a file. Both refuse a credential that arrives without the account
 // code's proof, exactly as the real server does — so a verb that forgot it cannot pass here.
 export { eraseState } from "../../cli/test/fake-erase.ts";
 // The public-link doors, from that same server: three under the credential, the read under none.
@@ -54,7 +54,7 @@ export {
  * The seams a WALLET-PAID upload is driven through: a chain whose quote is arithmetic a test can
  * predict, signers that remember every shape they were handed, and no real relay.
  *
- * ⛔ HERE BECAUSE TWO FILES USE IT. What the wallet rail DOES and WHICH WALLET it signs with are
+ * Here because two files use it. What the wallet rail DOES and WHICH WALLET it signs with are
  *    separate files, and a second copy of the fixture is how the two start disagreeing about what a
  *    quote looks like — the same reason the command-line package keeps its own in one place.
  */
@@ -106,6 +106,9 @@ export async function startFakeAggregator(): Promise<FakeAggregator> {
     res.writeHead(200, { "content-type": "application/octet-stream" });
     res.end(Buffer.from(bytes));
   });
+  // No idle close: Node drops a kept-alive socket after 5 s, and under a loaded run the next
+  //    request meets the close as `fetch failed` (cli/test/local-server.ts has the whole account).
+  server.keepAliveTimeout = 0;
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (address === null || typeof address !== "object") throw new Error("aggregator did not bind a port");

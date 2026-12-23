@@ -1,7 +1,7 @@
 // `business.setPublicCodes` — a business replacing its users' public codes, with each user's key
 // held by whichever root holds it.
 //
-// ⛔ THE FAKE CHECKS THE BUSINESS SIGNATURE OVER THE BYTES THAT ARRIVED, so a batch signed over a
+// The fake checks the business signature over the bytes that arrived, so a batch signed over a
 //    different body is refused here as the server refuses it. What this file adds is the other half:
 //    every item carries the identity and the sign-in secret derived from THAT user's root.
 
@@ -30,7 +30,7 @@ function business(): ReturnType<typeof Nmts.business> {
 }
 
 for (const { name, root, opens } of rootsUnderTest()) {
-  test(`[${name}] ⛔ each item is signed by the business and built from the user's own root`, async () => {
+  test(`[${name}] each item is signed by the business and built from the user's own root`, async () => {
     const client = business();
     const code = await generateCode();
     const user = root({ accountCode: code, apiKey: KEY });

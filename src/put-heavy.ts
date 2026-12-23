@@ -2,7 +2,7 @@
 // storage companies. Sealed here exactly as a Standard upload is; only where the sealed bytes go and
 // who pays for them differ.
 //
-// ⛔ FOUR PAYERS, THE COMMAND-LINE TOOL'S OWN CODE FOR EACH.
+// Four payers, the command-line tool's own code for each.
 //      credits           one order, credits taken when it opens (`heavyOrderPut`).
 //      "wallet"          one order paid in WAL by one of this key's Sui wallets, sent only once every
 //                        part is stored (`heavyWalletPut` — the price is read and the balances held
@@ -13,10 +13,10 @@
 //    Every one works whoever holds the NMTS key — this process or a business's sealed store — because
 //    the key is borrowed through `withAccount` exactly as the Standard rails borrow it.
 //
-// ⛔ AN OPTION THAT WOULD BE IGNORED IS A REFUSAL, as it is on the Standard rails: Standard's options
+// An Option that would be ignored is a refusal, as it is on the Standard rails: Standard's options
 //    on Heavy, Heavy's options on Standard, and one payer's options on another payer.
 //
-// ⛔ A DRY RUN OPENS NO ORDER. An unpaid wallet order counts against the day's few, so a wallet dry run
+// A dry run opens no order. An unpaid wallet order counts against the day's few, so a wallet dry run
 //    names the paying address and the term and cannot name a price.
 
 import {
@@ -208,7 +208,7 @@ function daysOf(days: number | undefined): number {
 }
 
 /**
- * ⚠ Seams, not options: the order routes, the storage companies, the Synapse SDK, the chain's reads,
+ * Seams, not options: the order routes, the storage companies, the Synapse SDK, the chain's reads,
  * the WAL signature and the commit — what a test drives this exact code through.
  */
 export interface HeavySeams {

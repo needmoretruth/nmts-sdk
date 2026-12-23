@@ -1,15 +1,15 @@
 // A business replacing its users' public codes in one signed request.
 //
-// ⛔ THE BUSINESS KEY ALONE CANNOT DO THIS, AND THAT IS THE DESIGN. The server cannot tell whether a
+// The business key alone cannot do this, and that is the design. The server cannot tell whether a
 //    new identity came from the user's own key — it cannot open anything — so each item carries that
 //    user's sign-in secret, which only their NMTS key derives, and the server checks it the way it
 //    checks a sign-in. Whoever holds the user's root (the business in the managed form, the user's
 //    device in the embedded form) is therefore the only one who can build an item.
 //
-// ⛔ SO EVERY ITEM IS BUILT FROM A ROOT, HERE. There is no form of this that takes an identity or a
+// So every item is built from a root, here. There is no form of this that takes an identity or a
 //    secret from the caller: each is derived from the root it belongs to, borrowed once per attempt.
 //
-// ⚠ A PLATFORM USER HOLDS EXACTLY ONE CODE. Every item publishes the next number and the server
+// A platform user holds exactly one code. Every item publishes the next number and the server
 //   revokes the user's other code in the same step; for a user with none it is the first publish.
 //   Which number is next is not readable with the business key, so without `next` this walks from 0,
 //   retrying only the items the server refused as `INDEX_NOT_NEXT` or `PUBLIC_CODE_REVOKED`. The
@@ -111,7 +111,7 @@ export async function setPublicCodesWith(signed: SignedCall, users: readonly Pub
         const b = built[j];
         if (p === undefined || b === undefined) return;
         if (r.ok) {
-          // ⚠ The number the code was DERIVED at, which is the number the item named.
+          // The number the code was DERIVED at, which is the number the item named.
           results[p.at] = { ok: true, index: p.index, code: b.code };
           return;
         }

@@ -1,4 +1,4 @@
-# Deponejo — a storage service that keeps the minimum about its users, built on NMTS
+# Deponejo: a storage service that keeps the minimum about its users, built on NMTS
 
 Second edition, 2026-11-11. A specification, not a program, meant to be complete enough to build from.
 A section marked **GAP** names something NMTS does not do yet, and this document changes when it ships.
@@ -21,7 +21,7 @@ are. Taking payment for a service, holding customer balances and exchanging one 
 regulated differently from country to country, and nothing here says that running it is lawful where you
 are. NMTS does not inspect, certify or vouch for anything built on it (NMTS Terms 3.7).
 
-— needmoretruth
+needmoretruth
 
 ## 1. What the service is
 
@@ -54,7 +54,7 @@ that is the claim that stays true.
 ## 3. One-time setup by the operator
 
 1. Make an NMTS account at nmts.me and register it as a business: `nmts platform keygen`, then
-   **Settings › Developer › Platform**. Read NMTS Terms 3.7 first; it says what the operator answers for.
+   **Settings › Developer › Platform**. Read NMTS Terms 3.7 first. It says what the operator answers for.
 2. On the server: `const business = Nmts.business({ accountId, privateKey })` for tokens, and
    `const ops = Nmts.device({ accountCode, apiKey })` for the operator's own account. Keep that account's
    NMTS key on the server only.
@@ -70,7 +70,7 @@ that is the claim that stays true.
 ### 4.1 A user starts
 On the device:
 ```js
-const accountCode = await Nmts.newAccountCode();   // the user's NMTS key; shown once, and the user writes it down
+const accountCode = await Nmts.newAccountCode();   // the user's NMTS key; show it with a copy button, again whenever this device still holds it, and have the user write it down
 const user = await Nmts.accountIdOf(accountCode);  // the public id; this is all the operator learns
 ```
 The page sends `user` to the operator's server, which answers with a delegation token and a customer token
@@ -106,8 +106,8 @@ token (the `business.delegate` call above, without `register`).
 `sign(messageBytes)` is the wallet standard's personal-message signing. The wallet signs one fixed
 message, and the signature opens a copy of the user's NMTS key that the NMTS server keeps locked and
 cannot open. The `app` line is inside the signed message, so a wallet attached for Deponejo opens
-Deponejo's account and nothing else. The NMTS key stays the root of the account and is still shown once
-and written down: it opens the account if the wallet is lost or starts signing differently. A zkLogin,
+Deponejo's account and nothing else. The NMTS key stays the root of the account and is still shown to
+the user and written down: it opens the account if the wallet is lost or starts signing differently. A zkLogin,
 multi-signature or passkey account is refused by name, because it does not sign the same message the same
 way twice.
 
@@ -128,11 +128,11 @@ are frozen forever on the day it ships, so it is not out yet.
    keep amounts and dates, not addresses of origin (Monero does not give one anyway).
 
 Payment is not converted per invoice. The operator keeps the float funded and converts Monero to WAL and
-SUI in batches, however is lawful for them. That conversion is the operator's treasury work; NMTS neither
+SUI in batches, however is lawful for them. That conversion is the operator's treasury work. NMTS neither
 converts nor holds anybody's coins.
 
 An operator who also takes cards or Bitcoin adds those to the same ledger (`examples/money/stripe.mjs`,
-`btcpay.mjs`; BTCPay Server takes Monero and Zcash too, through its plugins).
+`btcpay.mjs`. BTCPay Server takes Monero and Zcash too, through its plugins).
 
 ### 4.3 Uploading
 The user's device encrypts and uploads into the user's own account, and the float pays:
@@ -155,7 +155,7 @@ user's wallet. The operator never sees the file or the key: it signs transaction
 whose names it cannot read.
 
 The storage belongs to the float's address. The recovery program still opens the user's files from the
-NMTS key and a recovery list file (4.5); its own search for a list from the key alone looks only in
+NMTS key and a recovery list file (4.5). Its own search for a list from the key alone looks only in
 wallets the key makes, so it does not find these.
 
 ### 4.4 Keeping files alive
@@ -164,7 +164,7 @@ alive. A daily job on the server mints a token for each paying user with `files_
 `storage_spend` and runs `ops.extendFor(token)`: it extends from the float every file near its end whose
 storage the float holds, and writes the new end into the user's account, with no user key and no visit
 (`examples/money/auto-extend.mjs`). `dryRun: true` prices the run first. The page can also extend on a
-visit with `nmts.extend(path, { epochs, pay: { signer } })`, signed through the same check; that token
+visit with `nmts.extend(path, { epochs, pay: { signer } })`, signed through the same check. That token
 needs `storage_spend`.
 
 When a user stops paying, mark the ledger row unpaid: the job skips them and the server refuses their
@@ -197,13 +197,13 @@ key's proof, which the device sends to NMTS itself, so the operator, holding onl
 replace or revoke a user's code.
 
 ## 5. Tor
-- The operator serves the page and its own API as an onion service; nothing about that involves NMTS.
+- The operator serves the page and its own API as an onion service. Nothing about that involves NMTS.
 - The device talks to three other places: NMTS, a Walrus upload relay or the storage nodes, and a Sui node.
   Measured on 2026-09-20 from six Tor circuits: the NMTS API answered every one of them and the Walrus
-  mainnet aggregator answered; the default Walrus upload relay and the default Sui full node refused a Tor
+  mainnet aggregator answered. The default Walrus upload relay and the default Sui full node refused a Tor
   exit (one circuit each).
 - In a browser, Tor Browser is the proxy. In Node, pass a `fetch` that goes through Tor (a SOCKS tunnel or a
-  proxy agent) in the client's options; every request the SDK and its chain libraries make uses it. `relay`
+  proxy agent) in the client's options. Every request the SDK and its chain libraries make uses it. `relay`
   and `suiRpc` (one address or a list) name a relay and Sui nodes that accept Tor.
 
 ## 6. Threats, and what answers each
@@ -214,7 +214,7 @@ replace or revoke a user's code.
 | The operator serves a page that steals keys | Nothing in the design prevents it: a page can do what its code says. Published release hashes and an open-source page let users check. Say this to users |
 | Payments are linked to accounts | Only through the ledger. Keep it small, keep it off the public web server, delete invoices when they are settled |
 | Storage payments on the chain are linked to users | The chain shows the float paying for blobs that the float owns. It does not show which account a blob belongs to |
-| A user's network address | Tor, by the user's choice. The operator should not log addresses; NMTS stores none in a form that can be reversed |
+| A user's network address | Tor, by the user's choice. The operator should not log addresses. NMTS stores none in a form that can be reversed |
 | Abuse reports and lawful orders | The operator can stop serving an account and stop extending it. It cannot open files. Decide and publish what you do with each before you launch |
 
 ## 7. What NMTS still has to gain for this to be built as written

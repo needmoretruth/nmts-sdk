@@ -8,7 +8,7 @@ import type { Opened } from "../session.ts";
 /**
  * What this package's own Node-only modules need of a client, and callers do not.
  *
- * ⛔ A WEAK MAP RATHER THAN A METHOD ON THE CLASS. The gateway builds a drive out of a client, and
+ * A weak map rather than a method on the class. The gateway builds a drive out of a client, and
  *    to do that it needs the opened account — the root that holds the key and the credential every
  *    request carries. Put on `Nmts` that would be public surface in all but name: the README would
  *    have to explain it, `surface.test.ts` would list it, and the first program to reach for it

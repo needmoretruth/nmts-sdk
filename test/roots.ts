@@ -1,21 +1,21 @@
 // The registry every verb is tested through: one row per answer to "who holds the account's key".
 //
-// ⛔ A VERB THAT ONLY WORKS FOR ONE KEY HOLDER IS A DEFECT, and the only way a machine catches one
+// A verb that only works for one key holder is a defect, and the only way a machine catches one
 //    is to run every verb through every root. Each verb's test file walks this list, and
 //    `surface.test.ts` counts that every verb file has a test that does — so the day a third root
 //    arrives, every verb starts running through it without a verb test being touched.
 //
-// ⛔ THE MANAGED STORE COUNTS HOW OFTEN IT IS OPENED. One call must open it exactly once: twice
+// The managed store counts how often it is opened. One call must open it exactly once: twice
 //    means the package asked again partway through something it was already holding, and a later
 //    call that opens it none would mean the package kept the code between calls. Both are things
 //    a business running this for other people has to be able to rely on, and neither shows up in
 //    an answer that is otherwise correct.
 //
-// ⚠ THE FAKE STORE IS A CLOSURE, NOT A CIPHER. How a business seals a code — a cloud key service,
+// The fake store is a closure, not a cipher. How a business seals a code — a cloud key service,
 //   a master key, a hardware module — is its own decision and changes nothing here: what these
 //   tests hold is how often the package asks and what it keeps, and neither depends on the sealing.
 //
-// ⚠ `root` IS A FUNCTION, NOT A `Root`. Every test makes its own account in its own sandbox, and a
+// `root` is a function, not a `Root`. Every test makes its own account in its own sandbox, and a
 //   root is the thing that holds one account's key, so it cannot exist before the account does.
 
 import { generateBusinessKeys, mintDelegation, registerHost, toBase64Url, type Host } from "@needmoretruth/nmts-cli/portable";
@@ -27,11 +27,11 @@ import { memoryState } from "../src/state-memory.ts";
 /**
  * Every test runs against the Node host with its state in MEMORY.
  *
- * ⛔ THE ENGINE IS REAL AND THE STORE IS NOT. What these tests prove is what the verbs answer, and
+ * The engine is real and the store is not. What these tests prove is what the verbs answer, and
  *    that comes out of the real WebAssembly; what they must not do is leave a kept file list or an
  *    unfinished upload in whoever's home directory ran them, or read one left by the last run.
  *
- * ⛔ REGISTERED HERE, AT IMPORT, because every verb test imports this file for the registry below.
+ * Registered here, at import, because every verb test imports this file for the registry below.
  *    A host registered inside a test would apply to whatever ran after it in the same process.
  */
 const withMemory: Host = { ...nodeHost(), state: memoryState() };
@@ -53,7 +53,7 @@ export interface NamedRoot {
 /**
  * A token of the shape a business mints, made once, from a key pair nobody owns.
  *
- * ⚠ THE FAKE SERVER DOES NOT VERIFY IT, and that is right rather than a gap: whether a signature
+ * The fake server does not verify it, and that is right rather than a gap: whether a signature
  *   holds is the server's judgement and is tested where the verifier is. What the registry below
  *   proves is the other half — that every verb carries whichever credential it was given, and that
  *   none of them was written for one kind and left broken for the other.
@@ -63,7 +63,7 @@ const DELEGATION_TOKEN = mintDelegation({
   business: toBase64Url(new Uint8Array(16).fill(1)),
   user: toBase64Url(new Uint8Array(16).fill(2)),
   privateKey: BUSINESS.privateKey,
-  // ⛔ EVERY SCOPE A VERB IN THIS PACKAGE NEEDS — `files_erase` and `storage_spend` included, the
+  // Every scope a verb in this package needs — `files_erase` and `storage_spend` included, the
   //    second because recording an extension is the one storage-control verb that reaches the
   //    server. The registry's job is to prove a verb works through this root, and a token that
   //    could not reach one of them would make that verb's delegation row a test of the scope
@@ -116,13 +116,13 @@ export function rootsUnderTest(): readonly NamedRoot[] {
       opens: () => managedOpens,
     },
     {
-      // ⛔ THE SAME KEY HOLDER, THE OTHER CREDENTIAL. A business's user holds their own code and
+      // The same key holder, the other credential. A business's user holds their own code and
       //    speaks with a token their business signed, so what this row varies is the identity and
       //    not the root — which is exactly the axis a verb written for an API key would break on.
       name: "delegation",
       root: (credentials: Credentials): Root => {
         delegatedOpens = 0;
-        // ⚠ A blank credential stays blank, so the test that proves a verb refuses before it makes
+        // A blank credential stays blank, so the test that proves a verb refuses before it makes
         //   a request proves it for this identity too rather than quietly skipping it.
         const given = credentials.delegation ?? credentials.apiKey ?? "";
         const delegation = given.trim() === "" ? given : DELEGATION_TOKEN;
@@ -137,7 +137,7 @@ export function rootsUnderTest(): readonly NamedRoot[] {
  * Whether `needle` can be reached from `value` by walking own enumerable properties, arrays, maps
  * and sets.
  *
- * ⛔ WHAT IT CANNOT SEE, AND SO WHAT IT DOES NOT PROVE: a `#private` class field or a closure
+ * What it cannot see, and so what it does not prove: a `#private` class field or a closure
  *    variable, neither of which any reflection reaches. It is the proof for the plain objects the
  *    verbs pass around — `Opened` above all, which every verb is handed. The proof for `Nmts` is
  *    the opening count: a second call that had to open the store again cannot have been served out

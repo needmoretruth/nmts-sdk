@@ -1,17 +1,17 @@
 # Cuts a release when a version tag is pushed.
 #
-# ⛔ THE RELEASE THAT MATTERS HERE IS THE REGISTRY ONE — and that is the difference between this
+# The release that matters here is the registry one — and that is the difference between this
 #    package and the command-line tool beside it. That tool can be installed straight from its
 #    repository, so a GitHub release alone is a complete release of it. A library is not installed
 #    that way: `npm install @needmoretruth/nmts-sdk` is the only line anybody will type. The GitHub
 #    release below is still cut, because it is where the notes and the exact tarball live, but the
 #    registry job is what makes the install line true.
 #
-# ⛔ IT REACTS TO A TAG ONLY — never to `pull_request`, and never to an ordinary push on a branch.
+# It reacts to a tag only — never to `pull_request`, and never to an ordinary push on a branch.
 #    A release is somebody deliberately naming a version. Nothing here should happen by accident,
 #    and the registry step in particular cannot be taken back once it has.
 #
-# ⛔ THE TAG AND THE MANIFEST MUST AGREE, and the run stops if they do not. A release whose version
+# The tag and the manifest must agree, and the run stops if they do not. A release whose version
 #    disagrees with the tag it was cut from is one nobody can reason about afterwards, and by the
 #    time anybody notices, people have already installed it.
 name: release
@@ -25,12 +25,12 @@ permissions:
 
 jobs:
   # ──────────────────────────────────────────────────────────────────────────────────────────────
-  # ⛔ THE RELEASE IS GATED ON EVERY OPERATING SYSTEM THE DOCUMENTATION CLAIMS, not just the one
+  # The release is gated on every operating system the documentation claims, not just the one
   #    the release runner happens to be. A tag is exactly the moment somebody on Windows installs
   #    it. The matrix is the same one `test.yml` runs on ordinary pushes; the publish gate in the
   #    source this is exported from compares the two, so they cannot drift apart quietly.
   #
-  # ⚠ It is a copy rather than a `workflow_call`, deliberately. This repository reacts to `push`
+  # It is a copy rather than a `workflow_call`, deliberately. This repository reacts to `push`
   #   and to nothing else, and the publish gate enforces that by refusing any other trigger in an
   #   `on:` block. Widening that rule to save eight lines of YAML is the wrong trade.
   # ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
-      # ⚠ `npm install`, not `npm ci` — the one dependency is a version range and this package
+      # `npm install`, not `npm ci` — the one dependency is a version range and this package
       #   carries no lock file on purpose. The reason is written out in test.yml.
       - run: npm install
       - run: npm run typecheck
@@ -99,11 +99,11 @@ jobs:
         run: |
           set -euo pipefail
           npm pack --dry-run
-          # ⛔ ASK npm FOR THE NAME; DO NOT GUESS IT — see the same note in test.yml. The release
+          # ASK npm FOR THE NAME; DO NOT GUESS IT — see the same note in test.yml. The release
           #    step below attaches this file, so a wrong guess here means a tag with no download.
           echo "TARBALL=$(npm pack --silent | tail -1)" >> "$GITHUB_ENV"
 
-      # ⛔ The notes are written with the tag substituted AFTERWARDS rather than by the shell.
+      # The notes are written with the tag substituted AFTERWARDS rather than by the shell.
       #    They contain backticks, and a shell heredoc that expands variables also runs those.
       - name: Release
         env:

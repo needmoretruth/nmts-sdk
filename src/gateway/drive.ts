@@ -1,6 +1,6 @@
 // One client as a drive: its list, its reader, and the verbs a write goes through.
 //
-// ⚠ MOVED OUT OF `gateway.ts`, which had reached the length limit. `gateway.ts` builds one of these
+// Moved out of `gateway.ts`, which had reached the length limit. `gateway.ts` builds one of these
 //   every time it asks whose a bucket is; what the drives share — the staging of uploads in pieces,
 //   the per-key locks — is made there once and handed to each.
 
@@ -36,7 +36,7 @@ export interface DriveSetup {
 /**
  * The three answers `putOptions` may give, and nothing else it returned.
  *
- * ⛔ PICKED, NOT SPREAD. The name, the folder and what a taken key does are the gateway's to say;
+ * Picked, not spread. The name, the folder and what a taken key does are the gateway's to say;
  *    an answer that carried a `name` of its own would otherwise store the file somewhere the key
  *    did not name.
  */
@@ -51,15 +51,15 @@ function paymentOf(chosen: GatewayPutOptions): GatewayPutOptions {
 /**
  * One client as a drive.
  *
- * ⛔ THE VERBS ARE THE CLIENT'S OWN. An upload is `put`, a delete is `remove` — the trash, where
+ * The verbs are the client's own. An upload is `put`, a delete is `remove` — the trash, where
  *    the file stays recoverable for thirty days — and the folders above a key are `mkdir`. Writing
  *    a second upload path here would be a second place for what an upload costs to be decided.
  *
- * ⛔ AND WHAT A TAKEN NAME DOES IS SAID ON EVERY UPLOAD. `put` without it would follow whatever
+ * And what a taken name does is said on every upload. `put` without it would follow whatever
  *    `nmts on-collision` says on the machine this runs on — a setting somebody chose for their own
  *    command line — so the gateway's own answer, "replace" or not, goes with each call.
  *
- * ⛔ THE ACCOUNT'S ID IS WHO OWNS AN UPLOAD IN PIECES. It is read once per drive, and an upload
+ * The account's ID is who owns an upload in pieces. It is read once per drive, and an upload
  *    begun under another id — the bucket handed to somebody else since — is not this one's.
  */
 export function driveOf(client: Nmts, bucket: string, setup: DriveSetup): DriveSource {

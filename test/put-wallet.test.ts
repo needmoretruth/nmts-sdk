@@ -1,17 +1,17 @@
 // `put({ pay: "wallet" })` — the upload whose storage the account's OWN WALLET buys, driven
 // through the real price-refuse-sign-push-record path against the command-line package's fakes.
 //
-// ⛔ WHAT THESE ARE WRITTEN TO CATCH. Everything this rail can get wrong costs money nobody can
+// What these are written to catch. Everything this rail can get wrong costs money nobody can
 //    get back: a signature made before the wallet was measured, a shortfall found after the first
 //    signature, and a dry run that reaches a signer or a relay. The chain and both signatures are
 //    seams; the signers record what they were asked, so "nothing was signed" is a number and not
 //    an absence of noise.
 //
-// ⚠ WHAT THEY DO NOT PROVE. No transaction is built, signed or executed here. The order, the
+// What they do not prove. No transaction is built, signed or executed here. The order, the
 //   arithmetic and the shapes handed to the signer are what is held; whether the chain accepts
 //   them cannot be known without spending WAL.
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. The code seals the file AND derives the wallet that signs,
+// Every test runs through every root. The code seals the file AND derives the wallet that signs,
 //   so this rail is the one where a key held somewhere else would show up first. The registry in
 //   `roots.ts` runs it both ways and counts how often the key is taken out for one upload.
 
@@ -82,11 +82,11 @@ for (const { name, root, opens } of rootsUnderTest()) {
       );
       assert.equal(result.wal, sealed.reduce((sum, len) => sum + BigInt(len) * 3n, 0n).toString());
       assert.equal(result.sui, (BigInt(sealed.length) * (TIP + FEE_MIST)).toString());
-      // ⛔ NO TREASURY RESERVATION WAS BOUGHT — the storage is the wallet's own — and the bytes went out.
+      // No treasury reservation was bought — the storage is the wallet's own — and the bytes went out.
       assert.equal(calls.reserve, 0, "a wallet-paid part asked the server to sell it storage");
       assert.equal(calls.createItem, 1);
       assert.notEqual(pushed.last, null, "nothing reached the relay");
-      // ⛔ ONE UPLOAD, ONE OPENING. The same borrowed code sealed the file and derived the wallet
+      // One upload, one opening. The same borrowed code sealed the file and derived the wallet
       //    that signed for it — not a second opening partway through something that was spending.
       assert.equal(opens(), 1, "one wallet-paid upload took the key out more than once");
       const written = await drive.lastWritten(code);
@@ -97,7 +97,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ onCollision "overwrite" on the wallet rail keeps the name and trashes what held it`, async () => {
+  test(`[${name}] onCollision "overwrite" on the wallet rail keeps the name and trashes what held it`, async () => {
     await withSandbox(drive, `sdk-put-wallet-overwrite-${name}`, async (code) => {
       await drive.serve(code, [entry({ id: "i0", name: "notes.txt", size: 3 })]);
       const { seams } = walletSeams();
@@ -111,7 +111,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a wallet short of WAL is refused with both numbers, before any signature`, async () => {
+  test(`[${name}] a wallet short of WAL is refused with both numbers, before any signature`, async () => {
     await withSandbox(drive, `sdk-put-wallet-short-${name}`, async (code) => {
       await drive.serve(code, []);
       const opened = account(code);
@@ -122,7 +122,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       );
       assert.ok(failure instanceof NmtsError, "a wallet holding one FROST was allowed to sign");
       assert.equal(failure.exitCode, 4);
-      // ⛔ A CODE TO BRANCH ON, on the same class a credit refusal arrives in.
+      // A code to branch on, on the same class a credit refusal arrives in.
       assert.ok(failure instanceof UploadError, "a short wallet is not refused as an UploadError");
       assert.deepEqual([failure.code, failure.paid], ["WALLET_SHORT", false]);
       assert.match(failure.message, /holds 0\.000000001 WAL and this upload costs [0-9.]+ WAL/);
@@ -134,7 +134,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ dryRun returns the review and reaches neither a signer nor the relay`, async () => {
+  test(`[${name}] dryRun returns the review and reaches neither a signer nor the relay`, async () => {
     await withSandbox(drive, `sdk-put-wallet-dry-${name}`, async (code) => {
       await drive.serve(code, []);
       const opened = account(code);
@@ -160,7 +160,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ \`wallet\` signs with the wallet it names, for this upload only`, async () => {
+  test(`[${name}] \`wallet\` signs with the wallet it names, for this upload only`, async () => {
     await withSandbox(drive, `sdk-put-wallet-named-${name}`, async (code) => {
       await drive.serve(code, []);
       const opened = account(code);
@@ -174,7 +174,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       );
       assert.equal(review.dryRun, true);
       if (!review.dryRun) return;
-      // ⛔ THE ADDRESS IN THE REVIEW IS THE ADDRESS THAT WOULD SIGN. A run that priced one wallet
+      // The address in the review is the address that would sign. A run that priced one wallet
       //    and signed with another would spend from a balance nobody was shown.
       assert.equal(review.wallet.address, await walletAddress(code, 3));
       assert.notEqual(review.wallet.address, await walletAddress(code, 0), "the named wallet was ignored");
@@ -184,7 +184,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
     });
   });
 
-  test(`[${name}] ⛔ a wallet number that is not one is refused before the key is taken out`, async () => {
+  test(`[${name}] a wallet number that is not one is refused before the key is taken out`, async () => {
     await withSandbox(drive, `sdk-put-wallet-bad-${name}`, async (code) => {
       await drive.serve(code, []);
       const opened = account(code);
@@ -203,7 +203,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
         assert.ok(failure instanceof NmtsError, `wallet ${asked} was accepted`);
         assert.equal(failure.exitCode, 2);
       }
-      // ⛔ REFUSED, NEVER ROUNDED — and refused before anything was opened, so a business's sealed
+      // Refused, never rounded — and refused before anything was opened, so a business's sealed
       //    store was not unsealed for a call that was never going to run.
       assert.equal(opens(), 0, "a number that is not a wallet number took the key out");
     });

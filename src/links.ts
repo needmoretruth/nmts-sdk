@@ -1,9 +1,9 @@
 // Public links (NCF-3 §5.8): the four `nmts link` verbs and `nmts links`, with the terminal taken off.
 //
-// ⛔ THE SAME CODE AS THE COMMAND-LINE TOOL. Making, listing, cutting and opening are the portable
+// The same code as the command-line tool. Making, listing, cutting and opening are the portable
 //    functions `nmts link` runs; this file only finds the file by path and hands over the account.
 //
-// ⛔ OPENING NEEDS NO ACCOUNT, so it is a static on `Nmts` and takes only where to talk. The file
+// Opening needs no account, so it is a static on `Nmts` and takes only where to talk. The file
 //    comes back in memory, checked against the digest the owner sealed — the same ceiling and the
 //    same refusal as `get()`.
 
@@ -56,7 +56,7 @@ export interface OpenedLinkBytes {
 const accountOf = (held: Held): LinkAccount => ({ server: held.server, bearer: held.bearer, code: held.code });
 
 /**
- * ⛔ MAKING A LINK CARRIES THE CODE'S PROOF, and nothing else here does. A delegation token reaches
+ * Making a link carries the code's proof, and nothing else here does. A delegation token reaches
  *    that door only with its `share` bit and the proof; a link hands the file's key to whoever holds
  *    it, so the proof is the key holder's own act beside the business's permission.
  */

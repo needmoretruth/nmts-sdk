@@ -1,13 +1,13 @@
 // The money questions a business asks with no account open: what an upload costs, what an address
 // holds, and whether a transaction somebody else built is one it agreed to pay for.
 //
-// ⛔ WHY (spec 2026-09-20 Deponejo · gaps B and C · plan 2026-11-10). A business prices an invoice
+// WHY (spec 2026-09-20 Deponejo · gaps B and C · plan 2026-11-10). A business prices an invoice
 //    before its customer has an account, watches its own wallet's balance from a cron job, and
 //    checks a customer device's transaction on its server before its wallet signs it. None of the
 //    three opens an account or derives a key, so none is a method on an account: they are statics,
 //    `Nmts.price`, `Nmts.balances` and `Nmts.checkSponsored`, and they run in the browser entry too.
 //
-// ⛔ THE ARITHMETIC IS THE UPLOAD'S AND THE CHECK IS THE SIGNER'S. `price` is the CLI's
+// The arithmetic is the upload's and the check is the signer's. `price` is the CLI's
 //    `quoteUpload`, which prices with the function `put` prices with; `checkSponsored` is the CLI's
 //    `judgeSponsored`, the one `nmts.sponsor()` runs before it signs. A second copy here could drift.
 
@@ -39,7 +39,7 @@ export type { UploadQuote as Price } from "@needmoretruth/nmts-cli/portable";
 /** One coin an address holds, in base units as a decimal string — or why nobody knows. */
 export type Balance = { amount: string; why: null } | { amount: null; why: string };
 
-/** What one address holds on one network. ⛔ A coin that could not be read is null with why, never "0". */
+/** What one address holds on one network. A coin that could not be read is null with why, never "0". */
 export interface Balances {
   network: Network;
   address: string;
@@ -49,13 +49,13 @@ export interface Balances {
   sui: Balance;
 }
 
-/** ⚠ A SEAM for tests: the chain facts a check reads, handed in instead of read. */
+/** A SEAM for tests: the chain facts a check reads, handed in instead of read. */
 export interface CheckSeams {
   facts?: SponsorFacts | undefined;
 }
 
 /**
- * The chain facts, read once per network and operator and kept for ten minutes. ⚠ An operator's
+ * The chain facts, read once per network and operator and kept for ten minutes. An operator's
  * server checks two or three transactions per upload; reading the package and asking every relay
  * for its tip address each time would be a round trip per signature for facts that do not move.
  */

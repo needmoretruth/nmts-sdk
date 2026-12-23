@@ -1,5 +1,5 @@
 // The browser entry says the same thing the Node entry does: `x-nmts-client: sdk/<version>`.
-// ⚠ Its own file because importing an entry is what sets the value — in one process with the Node
+// Its own file because importing an entry is what sets the value — in one process with the Node
 //   entry this would pass whichever of the two did the work.
 import { strict as assert } from "node:assert";
 import { test } from "node:test";

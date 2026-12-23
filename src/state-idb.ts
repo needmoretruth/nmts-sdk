@@ -1,16 +1,16 @@
 // The browser's own store, and what happens when it will not open.
 //
-// ⛔ ONE DATABASE, ONE STORE, KEYS AS THE PACKAGE SPELLS THEM. `nmts-sdk` / `kv`, string key to
+// One database, one store, keys as the package spells them. `nmts-sdk` / `kv`, string key to
 //    bytes — the same shape the Node host gives with files, so nothing above this line knows which
 //    it is talking to.
 //
-// ⛔ A DATABASE THAT WILL NOT OPEN IS NOT A FAILED UPLOAD. Private windows, blocked site data,
+// A database that will not open is not a failed upload. Private windows, blocked site data,
 //    a worker without storage and a browser that is simply out of quota are all ordinary. Every
 //    caller of the store treats "no bytes" as "ask the server again", so the honest answer is to
 //    carry on in memory and SAY SO: `durable` turns false, and it is false for the rest of the
 //    page rather than flapping.
 //
-// ⛔ NOTHING HERE IS PLAINTEXT. What the store holds is sealed — the account's file list and the
+// Nothing here is plaintext. What the store holds is sealed — the account's file list and the
 //    sealed parts of an upload in flight. A browser's storage is readable by the page's own origin
 //    and by whoever holds the device; it is not a second place the account's files are legible.
 
@@ -40,7 +40,7 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
     };
     request.onsuccess = (): void => resolve(request.result);
     request.onerror = (): void => reject(request.error ?? new Error("the browser would not open its store"));
-    // ⚠ Another tab holding an older version open. Answered rather than waited on: a page that
+    // Another tab holding an older version open. Answered rather than waited on: a page that
     //   hung here would look like a broken upload instead of a browser that needs a reload.
     request.onblocked = (): void => reject(new Error("another tab is holding this browser's store open"));
   });
@@ -49,7 +49,7 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 /**
  * The browser's store, falling back to memory the first time it will not open.
  *
- * ⚠ THE DATABASE IS OPENED ON FIRST USE, not here. Making a client must do no work — the same rule
+ * The database is opened on first use, not here. Making a client must do no work — the same rule
  *   `Nmts` follows — and a page that never touches storage should never be asked for permission
  *   to use it.
  */
@@ -80,7 +80,7 @@ export function idbState(): StateHost {
     try {
       const transaction = db.transaction(STORE, mode);
       const value = await body(transaction.objectStore(STORE));
-      // ⛔ A WRITE IS NOT DONE UNTIL THE TRANSACTION IS. A resolved `put` request inside a
+      // A write is not done until the transaction is. A resolved `put` request inside a
       //    transaction that then aborts is a record the next page load will not find.
       if (mode === "readwrite") {
         await new Promise<void>((resolve, reject) => {

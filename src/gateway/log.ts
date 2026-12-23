@@ -1,6 +1,6 @@
 // The one line a gateway logs per request.
 //
-// ⚠ MOVED OUT OF `gateway.ts` UNCHANGED, which had reached the length limit.
+// Moved out of `gateway.ts` unchanged, which had reached the length limit.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -27,12 +27,12 @@ export function logEach(
 /**
  * What a log line may carry: the verb, the bucket, and what was answered.
  *
- * ⛔ NOT THE OBJECT KEY, AND NOT THE SIGNATURE. A key is a file's path and a path is a file name,
+ * Not the object key, and not the signature. A key is a file's path and a path is a file name,
  *    which is exactly the thing this product keeps from the server it stores on; written to a log
  *    on the way past it would be that name in plaintext, on disk, for as long as logs are kept.
  *    The bucket is already the business's own label for an account, so it is the one it can look up.
  *
- * ⛔ A VIRTUAL-HOSTED REQUEST'S BUCKET IS IN ITS HOST, AND ITS PATH IS ALL KEY. Reading the first
+ * A virtual-hosted request's bucket is in its host, and its path is all key. Reading the first
  *    path segment there would log the top folder of somebody's file. The host is compared without
  *    regard to case, so a host that differs only in case is still read as a bucket, never as a path.
  */
@@ -43,7 +43,7 @@ export function logLine(req: IncomingMessage, res: ServerResponse, virtualHostBa
 
 function bucketNamed(req: IncomingMessage, virtualHostBase: string | undefined): string {
   if (virtualHostBase !== undefined) {
-    // ⚠ Read as the gateway reads it: lower case, no port, no leading dots on the base.
+    // Read as the gateway reads it: lower case, no port, no leading dots on the base.
     const hostOnly = (host: string): string => host.trim().toLowerCase().replace(/:\d*$/, "");
     const host = hostOnly(req.headers.host ?? "");
     const under = `.${hostOnly(virtualHostBase).replace(/^\.+/, "")}`;

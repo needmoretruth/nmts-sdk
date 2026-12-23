@@ -1,7 +1,7 @@
 // `share()` · `shares.received()` · `shares.get()` · `shares.sent()` · `unshare()` · `put({ shareWith })`
 // against the fake drive, through every root.
 //
-// ⛔ THE PROPERTIES WORTH THE HARNESS: what was sent opens for the recipient and names the sender's
+// The properties worth the harness: what was sent opens for the recipient and names the sender's
 //    code; a received file comes back at the length the SENDER sealed, not the stored one; a
 //    delegation token shares only with the `share` bit and the code's proof (the fake drive
 //    refuses by the server's own table); and a share that fails after an upload leaves the upload.
@@ -110,7 +110,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
       assert.equal(opened.sender, mine.display);
       mine.wipe();
       opened.dek?.fill(0);
-      // ⛔ The first share published the account's own code 0, and no door refused the token: the
+      // The first share published the account's own code 0, and no door refused the token: the
       //    fake drive asks a token for the `share` bit and the proof on the code doors, as the server.
       assert.deepEqual(codes.posts.map((p) => p.index), [0], "the first share did not publish code 0");
       assert.deepEqual(delegationRefusals, []);
@@ -217,7 +217,7 @@ test("put with a mistyped code in shareWith refuses before anything is read or s
 });
 
 test("a Heavy put with a mistyped code in shareWith refuses before anything is read or sent", async () => {
-  // ⛔ HEAVY TOOK THE OPTION AND DROPPED IT. `shareWith` was read on the Standard road only, so a
+  // Heavy took the Option and dropped it. `shareWith` was read on the Standard road only, so a
   //    Heavy upload stored the file and shared it with nobody, and said nothing.
   await withSandbox(drive, "sdk-put-share-heavy-typo", async (code) => {
     const before = drive.calls.length;

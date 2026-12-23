@@ -1,11 +1,11 @@
 // The account's files and folders, as paths.
 //
-// ⛔ THE LIST IS OPENED HERE, ON THIS MACHINE. The server holds it sealed and cannot read a name in
+// The list is opened here, on this machine. The server holds it sealed and cannot read a name in
 //    it; the account code is what opens it, which is why `list()` needs the code and not just the
 //    key. What comes back is every live entry with its full path — the trash is left out, the same
 //    way `nmts ls` leaves it out unless asked.
 //
-// ⛔ AND "IN THE TRASH" IS INHERITED, NOT STAMPED. Trashing a folder marks the folder alone, so a
+// And "in the trash" is inherited, not stamped. Trashing a folder marks the folder alone, so a
 //    file under it is in the trash without carrying an instant of its own — which is why
 //    `trashedAt` below is read with the walk from the shared module rather than off the entry.
 //    Reading `deletedAt` and nothing else would answer "not in the trash" for most of the trash.
@@ -43,7 +43,7 @@ export interface Entry {
    * When this went to the trash — ISO 8601, UTC. Absent unless it is in the trash, which is why
    * it is the field to read rather than a flag: a path is in the trash exactly when it has one.
    *
-   * ⚠ For something inside a trashed folder it is the FOLDER's instant, because that is when the
+   * For something inside a trashed folder it is the FOLDER's instant, because that is when the
    *   thirty days started for it. Restoring the folder brings it back with the folder.
    */
   trashedAt?: string;
@@ -72,7 +72,7 @@ export interface OpenedList {
   /**
    * Which of this key's wallets pays, by index — the account's own number.
    *
-   * ⛔ IT COMES OUT OF THIS READ AND NOT A SECOND ONE, the way the command-line tool takes it. A
+   * It comes out of this read and not a second one, the way the command-line tool takes it. A
    *    wallet-paid upload prices the wallet it is about to sign with, so the number that was priced
    *    and the number that signs have to come from one answer.
    */
@@ -92,7 +92,7 @@ export async function readList(held: Held): Promise<OpenedList> {
 /**
  * Every entry as a path, sorted so a folder comes before what is in it.
  *
- * ⚠ `trash` WIDENS WHAT COMES BACK; it does not narrow it to the trash. A program organising an
+ * `trash` widens what comes back; it does not narrow it to the trash. A program organising an
  *   account wants one list with the state of everything in it, and asking twice to get both halves
  *   would be two reads of a list that can move in between.
  */
@@ -111,7 +111,7 @@ export function toEntries(entries: readonly ManifestEntry[], options: ListOption
         size: e.size,
         createdAt: new Date(e.createdAt).toISOString(),
         updatedAt: new Date(e.updatedAt).toISOString(),
-        // ⚠ Absent rather than null for something that is not in the trash: the field's presence is
+        // Absent rather than null for something that is not in the trash: the field's presence is
         //   the answer, and `exactOptionalPropertyTypes` keeps the two from being confused.
         ...(gone === null ? {} : { trashedAt: new Date(gone).toISOString() }),
       };

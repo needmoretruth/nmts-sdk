@@ -1,6 +1,6 @@
 // The public surface is what the README promises, no more and no less.
 //
-// ⛔ A METHOD THE README NAMES AND THE PACKAGE LACKS is the failure a coding agent hits first: it
+// A method the README names and the package lacks is the failure a coding agent hits first: it
 //    reads the document, writes the call, and the call is not there. The list below is read from
 //    the README's own code block, so the two cannot drift apart without this going red.
 
@@ -33,7 +33,7 @@ function recipes(dir: string): string[] {
 }
 
 test("the package exports one class, and its methods are the ones the README shows", () => {
-  // ⛔ THE RECIPES ARE HELD TO THE SAME PROMISE. A file under `examples/` is what a developer
+  // The recipes are held to the same Promise. A file under `examples/` is what a developer
   //    copies first, so a method it calls that the class lacks is the README failure with a worse
   //    first impression.
   const shown = new Set<string>();
@@ -59,10 +59,10 @@ test("the package exports one class, and its methods are the ones the README sho
     "mergeStorage",
     "mkdir",
     "move",
-    // ⚠ A GETTER RATHER THAN A METHOD, and it is on this list for the same reason the methods are:
+    // A getter rather than a method, and it is on this list for the same reason the methods are:
     //   `nmts.openers` is part of what the README promises, and a promise nothing checks drifts.
     "openers",
-    // ⚠ A getter too, for the same reason: the README shows `nmts.publicCodes.list()` and its three siblings.
+    // A getter too, for the same reason: the README shows `nmts.publicCodes.list()` and its three siblings.
     "publicCodes",
     "put",
     "recoveryCopy",
@@ -75,7 +75,7 @@ test("the package exports one class, and its methods are the ones the README sho
     "setActiveWallet",
     "setRecoveryCopy",
     "share",
-    // ⚠ A getter as well: the README shows `nmts.shares.received()` and its two siblings.
+    // A getter as well: the README shows `nmts.shares.received()` and its two siblings.
     "shares",
     "splitStorage",
     "sponsor",
@@ -104,11 +104,11 @@ function numberWord(n: number): string {
 }
 
 test("AGENTS.md lists every method and getter the class has, under the count it says", () => {
-  // ⛔ THE LIST IN PROSE IS A PROMISE TOO. It said "nineteen", then "twenty-two", while links,
+  // The list in prose is a Promise too. It said "nineteen", then "twenty-two", while links,
   //    openers and public codes had shipped beside it: a coding agent reading it was told those
   //    did not exist. Nothing compared the sentence with the class, so it drifted with every verb.
   const text = readFileSync(join(here, "AGENTS.md"), "utf8");
-  const m = /There are ([a-z-]+) methods: ([^;]+); ([a-z]+) getters, ([^;]+);/.exec(text);
+  const m = /There are ([a-z-]+) methods: ([^.]+)\. There are ([a-z]+) getters: ([^.]+)\./.exec(text);
   assert.ok(m !== null, "AGENTS.md lost the sentence that lists the methods");
   const names = (part: string): string[] => [...part.matchAll(/`(\w+)`/g)].map((x) => x[1] ?? "");
   const methods = names(m[2] ?? "");
@@ -121,14 +121,14 @@ test("AGENTS.md lists every method and getter the class has, under the count it 
 });
 
 /**
- * ⛔ A VERB THAT IS NOT WALKED THROUGH EVERY ROOT IS THE DEFECT THE KEY-HOLDER LAW IS ABOUT. Every
+ * A verb that is not walked through every root is the defect the key-holder law is about. Every
  *    feature has to work the same whether a person holds the account's key or a business holds it
  *    for them, and the only way a machine can hold that is to run each verb through each root. So
  *    the rule is read off the FILES: a verb file in `src/` whose test does not call
  *    `rootsUnderTest()` fails this, by name, on the day it is written rather than on the day
  *    somebody tries it the other way.
  *
- * ⚠ THE EXEMPT LIST IS THE PLUMBING, AND IT IS SHORT ON PURPOSE. Anything not named here is a
+ * The exempt list is the plumbing, and it is short on purpose. Anything not named here is a
  *   verb, so a new file joins the rule by default — forgetting is red, not silent. `index` is the
  *   surface, `nmts` is the client that holds the verbs and does none of them (each one it calls is
  *   judged below), `root` and `session` are where the key and the address live, `env` reads the
@@ -141,7 +141,7 @@ const NOT_VERBS = new Set([
   "session",
   "env",
   "product",
-  // ⛔ `business` IS NOT A VERB ON AN ACCOUNT, so there is no root to walk it through: it is a
+  // `business` is not a verb on an account, so there is no root to walk it through: it is a
   //    business speaking for ITSELF with its own signing key, which opens no file and holds no
   //    account code. The axis it does have — which credential a call carries — is walked by every
   //    verb through the registry's third row, and `business.test.ts` judges the doors themselves.
@@ -155,12 +155,12 @@ const NOT_VERBS = new Set([
   "node-seams",
   "state-idb",
   "state-memory",
-  // ⛔ `pay` IS NOT A VERB EITHER: it is WHO PAYS — the shape of a wallet a caller holds, the address
+  // `pay` is not a verb either: it is WHO PAYS — the shape of a wallet a caller holds, the address
   //    judged before anything opens, and the three seams a signature travels through. It touches no
   //    account and no root, and the verbs that use it are walked through every root by
   //    `put-wallet.test.ts`, `put-external-signer.test.ts` and `storage.test.ts`.
   "pay",
-  // ⛔ `money` IS NOT A VERB ON AN ACCOUNT: the price of an upload, the balances of an address and
+  // `money` is not a verb on an account: the price of an upload, the balances of an address and
   //    the sponsored-transaction check open no account and hold no key — they are `Nmts.price`,
   //    `Nmts.balances` and `Nmts.checkSponsored`, statics a program calls before it has one. The
   //    verbs that do hold a key, `buyStorage` and `sponsor`, are their own files and walked through
@@ -170,7 +170,7 @@ const NOT_VERBS = new Set([
 
 test("every verb file has a test that walks it through every root", () => {
   const verbs = readdirSync(join(here, "src"))
-    // ⚠ A `.d.ts` is declarations, not a module: there is nothing in it to walk through a root.
+    // A `.d.ts` is declarations, not a module: there is nothing in it to walk through a root.
     .filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"))
     .map((f) => f.slice(0, -".ts".length))
     .filter((n) => !NOT_VERBS.has(n));

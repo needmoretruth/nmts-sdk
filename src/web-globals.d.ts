@@ -1,11 +1,11 @@
 // The browser names this package uses that `@types/node` does not declare.
 //
-// ⛔ WHY THIS FILE RATHER THAN `"lib": ["DOM"]`. The same package is imported by servers and by
+// Why this file rather than `"lib": ["DOM"]`. The same package is imported by servers and by
 //    agents, and telling the compiler this is a browser would make `document`, `window` and
 //    several hundred other names type-check inside code that runs in neither. What is declared
 //    below is exactly what `state-idb.ts` and `host-browser.ts` touch, and nothing else.
 //
-// ⚠ IT HAS NO TOP-LEVEL `import` OR `export`, on purpose: that is what makes everything in it
+// It has no top-level `import` or `export`, on purpose: that is what makes everything in it
 //   ambient, including the module declaration at the end.
 //
 // Each definition is the WHATWG one, narrowed to the members this package uses.
@@ -58,7 +58,7 @@ declare const indexedDB: IDBFactory | undefined;
 /**
  * The engine is WebAssembly, and a runtime without it can do nothing with this account.
  *
- * ⚠ Declared as an object rather than the whole namespace: this package only ever asks whether it
+ * Declared as an object rather than the whole namespace: this package only ever asks whether it
  *   is there, and the engine's own glue declares what it uses.
  */
 declare const WebAssembly: object | undefined;
@@ -66,7 +66,7 @@ declare const WebAssembly: object | undefined;
 /**
  * The engine's own glue, as the installed command-line package carries it.
  *
- * ⛔ DECLARED RATHER THAN IMPORTED FOR ITS TYPES, because the file is a build artefact that ships
+ * Declared rather than imported for its types, because the file is a build artefact that ships
  *    inside the published package (`vendor/nmts-crypto/`) and is not in this source tree. What is
  *    written here is the initialiser and nothing else: every export the engine has is checked at
  *    run time by `isCryptoGlue`, the same gate the Node load passes, so a declaration that claimed

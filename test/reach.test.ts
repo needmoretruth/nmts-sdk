@@ -1,16 +1,16 @@
 // Where a client talks, and what it talks through: the two options that were ignored on Node, and
 // the one function every request has to go through.
 //
-// ⛔ THE FIRST TEST IS ON NODE ON PURPOSE. `relay` and `suiRpc` were answered by the browser host
+// The first test is on node on purpose. `relay` and `suiRpc` were answered by the browser host
 //    alone, so a caller on a server named a relay and watched the bytes go to the public one —
 //    with nothing said. An option that is passed is honoured on every host or refused by name.
 //
-// ⛔ THE PROXY TEST TAKES THE GLOBAL `fetch` AWAY. A proxy that most requests go through is not a
+// The proxy test takes the global `fetch` away. A proxy that most requests go through is not a
 //    proxy: one request that reached round it is the one that says where this account is. So the
 //    runtime's own `fetch` is replaced by a function that throws and names the address it was
 //    handed, and a whole lap is run — anything that leaked fails the test and says what leaked.
 //
-// ⚠ THESE DO NOT WALK EVERY ROOT. What is judged here is the wire, which is the same wire whoever
+// These do not walk every root. What is judged here is the wire, which is the same wire whoever
 //   holds the key; the verbs themselves are walked through every root by their own tests.
 
 import { strict as assert } from "node:assert";
@@ -65,7 +65,7 @@ function clientWith(options: Parameters<typeof Nmts.device>[0]): Nmts {
   return Nmts.device(options);
 }
 
-test("⛔ relay and suiRpc are honoured on Node, not only in a page", () => {
+test("relay and suiRpc are honoured on Node, not only in a page", () => {
   forgetReach();
   // What the network's own hosts are, so that what follows is visibly a change and not a default.
   assert.equal(relayHost("testnet"), "https://upload-relay.testnet.walrus.space");
@@ -97,7 +97,7 @@ test("suiRpc takes one host as well as a list, and replaces the network's own ei
   forgetReach();
 });
 
-test("⛔ every request goes through the fetch the caller passed — put, get, list and a wallet quote", async () => {
+test("every request goes through the fetch the caller passed — put, get, list and a wallet quote", async () => {
   await withSandbox(drive, "sdk-reach-lap", async (code) => {
     const plaintext = new Uint8Array(4000).map((_, i) => (i * 11) % 251);
     const sealed = await sealFile(code, [plaintext]);
@@ -121,7 +121,7 @@ test("⛔ every request goes through the fetch the caller passed — put, get, l
       asked.push(urlOf(input));
       return real(input, init);
     };
-    // ⛔ THE RUNTIME'S OWN `fetch` IS GONE for the length of the lap, and what is in its place
+    // The runtime's own `fetch` is gone for the length of the lap, and what is in its place
     //    names the address it was asked for. Nothing below may reach it.
     Reflect.set(globalThis, "fetch", (input: Parameters<typeof fetch>[0]): never => {
       throw new Error(`the global fetch was used for ${urlOf(input)}`);
@@ -162,7 +162,7 @@ test("⛔ every request goes through the fetch the caller passed — put, get, l
   });
 });
 
-test("⛔ signing in with a wallet asks through the caller's fetch from its first request", async () => {
+test("signing in with a wallet asks through the caller's fetch from its first request", async () => {
   // Found by signing in through Tor (2026-09-20): `fromWallet` looked the slot up BEFORE the
   // options were applied, so that one request went round the proxy.
   forgetReach();
@@ -192,7 +192,7 @@ test("⛔ signing in with a wallet asks through the caller's fetch from its firs
   }
 });
 
-test("⛔ the Sui nodes and the relay are the caller's too, libraries and all", async () => {
+test("the Sui nodes and the relay are the caller's too, libraries and all", async () => {
   forgetReach();
   const asked: string[] = [];
   clientWith({

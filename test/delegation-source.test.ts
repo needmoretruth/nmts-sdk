@@ -1,7 +1,7 @@
 // A delegation token given as a FUNCTION: asked before every request, so a client that outlives one
 // token — a business keeps one per user for as long as its process runs — keeps working.
 //
-// ⛔ WHAT IS MEASURED IS THE HEADER THAT LEFT. Every request goes through the caller's `fetch`, so a
+// What is measured is the header that left. Every request goes through the caller's `fetch`, so a
 //    recorder there sees the token each request actually carried; a test that read the client's own
 //    state back would only prove the client agrees with itself.
 
@@ -39,7 +39,7 @@ function recorder(): { seen: { what: string; auth: string | null }[]; fetch: typ
   };
 }
 
-test("⛔ a delegation source is asked before each request, so the next call carries the next token", async () => {
+test("a delegation source is asked before each request, so the next call carries the next token", async () => {
   await withSandbox(drive, "sdk-delegation-source-list", async (code) => {
     const { seen, fetch: recording } = recorder();
     let current = "token-one";
@@ -68,7 +68,7 @@ test("⛔ a delegation source is asked before each request, so the next call car
   });
 });
 
-test("⛔ an upload that outlives its token names the file under the token that is current then", async () => {
+test("an upload that outlives its token names the file under the token that is current then", async () => {
   await withSandbox(drive, "sdk-delegation-source-put", async (code) => {
     const { seen, fetch: recording } = recorder();
     useReach({ fetch: recording });

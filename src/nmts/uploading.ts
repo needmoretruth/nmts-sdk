@@ -1,6 +1,6 @@
 // What `put` does before it can start: where the bytes come from, and which rail pays.
 //
-// ⚠ `putVia` MOVED OFF THE CLASS ON 2026-09-20, unchanged. `nmts.ts` is at the length gate and the
+// `putVia` moved off the class on 2026-09-20, unchanged. `nmts.ts` is at the length gate and the
 //   method there is one line calling this; what it decides — which money, before anything is read
 //   — is written here, in the file that already holds both rails.
 
@@ -35,7 +35,7 @@ import { blobSource } from "../source-blob.ts";
 /**
  * One upload, on whichever rail pays for it.
  *
- * ⛔ WHICH MONEY IS DECIDED BEFORE ANYTHING IS READ, as the command-line tool decides it. The
+ * Which money is decided before anything is read, as the command-line tool decides it. The
  *    credit rail cannot price in WAL or sign a transaction, and it must not learn.
  */
 export async function putVia(
@@ -43,12 +43,12 @@ export async function putVia(
   file: PutInput | Uint8Array,
   options: PutOptions | HeavyPutOptions,
 ): Promise<PutResult | PutReview | HeavyPut | HeavyReview> {
-  // ⛔ THE TIER IS READ FIRST, and each side refuses the other's options before a byte is read.
+  // The tier is read first, and each side refuses the other's options before a byte is read.
   const heavy = isHeavy(options);
   if (!heavy) refuseHeavyOnStandard(options);
   const { source, name: own } = sourceOf(file);
   const name = options.name ?? own;
-  // ⛔ BOTH TIERS SHARE. Until 2026-11-10 Heavy took `shareWith` and dropped it: the file was stored
+  // Both tiers share. Until 2026-11-10 Heavy took `shareWith` and dropped it: the file was stored
   //    and shared with nobody, and nothing said so. The server shares a Heavy file like any other.
   if (heavy) {
     const { shareWith, ...stored } = options;
@@ -61,7 +61,7 @@ export async function putVia(
 /**
  * An upload, then a share of it with each code in `shareWith`.
  *
- * ⛔ THE CODES ARE CHECKED BEFORE A BYTE IS READ: a typo costs nothing. After the upload a failed
+ * The codes are checked before a byte is read: a typo costs nothing. After the upload a failed
  *    share leaves the file where it is, and `ShareAfterUploadError` says that it did.
  */
 export async function withShares<R extends Shareable>(
@@ -112,7 +112,7 @@ function putOne(opened: Opened, source: PlaintextSource, name: string, options: 
 /**
  * The bytes an upload will read, and the name they came with.
  *
- * ⛔ A PATH IS READ ONLY WHERE THERE IS A DISK. The modules that open one live behind the Node
+ * A path is read only where there is a disk. The modules that open one live behind the Node
  *    entry point, so this reaches for them when it is handed a path and refuses when the runtime
  *    that registered the host has no files — which is the honest answer in a page, and a sentence
  *    rather than a crash three calls further in.

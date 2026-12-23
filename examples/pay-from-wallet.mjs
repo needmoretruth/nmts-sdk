@@ -6,7 +6,7 @@
 // built on NMTS uses: credits are not for resale, the wallet's coins are yours, and nothing on this
 // rail is paid to NMTS — WAL buys the storage on Walrus, SUI pays the relay's tip and the chain fee.
 //
-// ⛔ THE SECOND put() BELOW SPENDS. There is no confirmation step: calling it is the agreement.
+// The second put() BELOW SPENDS. There is no confirmation step: calling it is the agreement.
 //    The first one, with `dryRun: true`, signs nothing and spends nothing.
 import { Nmts } from "@needmoretruth/nmts-sdk";
 

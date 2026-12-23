@@ -1,14 +1,14 @@
 // The recovery list and its storage-network copy, through every root (spec 2026-09-20 unit B).
 //
-// ⛔ EVERY TEST RUNS THROUGH EVERY ROOT. The list is how somebody gets their files back without
+// Every test runs through every root. The list is how somebody gets their files back without
 //    us; a business that holds the key — or holds only a token — must be able to hand it over and
 //    switch its copy on exactly as a person holding the key can.
 //
-// ⛔ THE FILE IS THE COMMAND LINE'S FILE. With the clock and the engine's randomness held still the
+// The file is the command line's file. With the clock and the engine's randomness held still the
 //    SDK's bytes must equal the command-line package's own `makeRecoveryList`, which `nmts
 //    recovery-list` writes byte for byte (`cli/test/recovery-library.test.ts`).
 //
-// ⛔ THE PROOF IS READ OFF THE WIRE. The fake refuses the three recovery doors without the account
+// The proof is read off the wire. The fake refuses the three recovery doors without the account
 //    code's proof, as the server does for an API key and a delegation token alike.
 
 import { strict as assert } from "node:assert";

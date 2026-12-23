@@ -1,17 +1,17 @@
 // The one place this package reads the environment — and only when `Nmts.fromEnv()` asks.
 //
-// ⛔ NODE'S, AND REACHED THROUGH THE SEAM RATHER THAN IMPORTED. A `*_FILE` variable names a file,
+// Node's, and reached through the seam rather than imported. A `*_FILE` variable names a file,
 //    which is the one thing a page cannot read, so this module is imported by the Node entry point
 //    alone and handed to `node-seams.ts` there. `nmts.ts` asks the seam, which is what keeps
 //    Node's filesystem out of a bundle built from `/browser`.
 //
-// ⛔ THE SAME VARIABLE NAMES AS THE COMMAND-LINE TOOL, in the same order of preference, so a
+// The same variable names as the command-line tool, in the same order of preference, so a
 //    machine set up for `nmts` is set up for this package, and a container recipe written for one
 //    works for the other. A file named by `*_FILE` wins over a value in the variable itself,
 //    because a variable holding a path shows a reader a filename and a variable holding the value
 //    shows them the value (`docker inspect` prints the whole environment).
 //
-// ⚠ THE COMMAND-LINE TOOL STOPS ONCE FOR AN AGREEMENT before it will read the account code out of
+// The command-line tool stops once for an agreement before it will read the account code out of
 //   `NMTS_ACCOUNT_CODE`; this package does not, because it cannot: there is no terminal and no
 //   person on the other end of a library call. Choosing `fromEnv()` is that agreement. The README
 //   says so where the variables are explained, and says why the file form is the better one.
@@ -58,7 +58,7 @@ function fromFileOrVariable(
 /**
  * The two credentials from the environment, or a refusal naming the variable that was missing.
  *
- * ⛔ THE REFUSAL NEVER CONTAINS A VALUE. It names variables; the caller's log is not a place a
+ * The refusal never contains a value. It names variables; the caller's log is not a place a
  *    credential should be able to reach.
  */
 export function credentialsFromEnvironment(): FromEnvironment {

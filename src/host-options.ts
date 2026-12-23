@@ -1,15 +1,15 @@
 // The client options a HOST needs, kept where both entry points can reach them.
 //
-// ⛔ THE HOST IS THE PAGE'S AND A CLIENT IS ONE ACCOUNT'S, so the two cannot be the same object.
+// The host is the page's and a client is one account's, so the two cannot be the same object.
 //    `Nmts` is made with options; the host was registered when the entry point was imported, long
 //    before. This is the one place between them: the client writes what the host needs, the host
 //    reads it when it is asked to do the thing that needs it.
 //
-// ⛔ WHICH IS WHY A SECOND CLIENT WITH DIFFERENT ADDRESSES REPLACES THE FIRST'S. A page holds one
+// Which is why a second client with different addresses replaces the first's. A page holds one
 //    engine and talks to one storage network; two clients pointed at different relays would be two
 //    answers to a question the runtime has only one of. Said here rather than discovered.
 //
-// ⚠ NO CREDENTIAL EVER GOES IN HERE. What a root holds is borrowed for one call and kept nowhere;
+// No credential ever goes in here. What a root holds is borrowed for one call and kept nowhere;
 //   these are addresses and callbacks.
 
 /** What a host may be asked for that only the caller knows. */

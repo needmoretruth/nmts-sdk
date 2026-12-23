@@ -1,11 +1,11 @@
 // The server a gateway listens on when it is asked to listen on its own.
 //
-// ⛔ THE COMMAND-LINE GATEWAY'S OWN SETTINGS, IMPORTED, NOT RETYPED. No limit on how long a whole
+// The command-line gateway's own settings, imported, not retyped. No limit on how long a whole
 //    request takes (Node's 300 s `requestTimeout` cut every upload a client could not send in five
 //    minutes), Node's limit on headers kept, and a body that stops arriving for `RECEIVE_IDLE_MS`
 //    dropped — the handler watches that itself, so a server of the caller's own gets it too.
 //
-// ⛔ `Expect: 100-continue` IS ANSWERED AFTER THE SIGNATURE IS CHECKED. Node sends `100 Continue`
+// `Expect: 100-continue` is answered after the signature is checked. Node sends `100 Continue`
 //    by itself unless a server asks first; then an upload whose signature does not hold sends its
 //    whole body to be refused at the end.
 

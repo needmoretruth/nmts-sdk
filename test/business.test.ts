@@ -1,10 +1,10 @@
 // `Nmts.business(...)` against the fake Platform doors, and the embedded registration beside it.
 //
-// ⛔ THE FAKE VERIFIES WHAT IT WAS SENT. It rebuilds the signed sentence out of the bearer, the
+// The fake verifies what it was sent. It rebuilds the signed sentence out of the bearer, the
 //    method, the path and the bytes that arrived, so every call here is a claim that this package
 //    signs the request it actually makes — not a claim that it agrees with itself.
 //
-// ⚠ WHAT THIS FILE IS NOT. It is not `rootsUnderTest()`, and `surface.test.ts` says why: a
+// What this file is not. It is not `rootsUnderTest()`, and `surface.test.ts` says why: a
 //   business holds no account code, so there is no key holder to vary. The credential axis is
 //   walked by every verb, through the registry's third row.
 
@@ -33,7 +33,7 @@ function business(privateKey: string = KEYS.privateKey): ReturnType<typeof Nmts.
   return Nmts.business({ accountId: BUSINESS_ID, privateKey, server: drive.base });
 }
 
-test("⛔ info() is signed over the request it makes, and reads back what the business is", async () => {
+test("info() is signed over the request it makes, and reads back what the business is", async () => {
   const client = business();
   platformState.usersToday = 7;
   const info = await client.info();
@@ -48,7 +48,7 @@ test("⛔ info() is signed over the request it makes, and reads back what the bu
   });
 });
 
-test("⛔ a key that is not the registered one is refused, and the refusal is the server's", async () => {
+test("a key that is not the registered one is refused, and the refusal is the server's", async () => {
   const client = business(generateBusinessKeys().privateKey);
   await assert.rejects(client.info(), (error: unknown) => {
     assert.ok(error instanceof NmtsError);
@@ -57,7 +57,7 @@ test("⛔ a key that is not the registered one is refused, and the refusal is th
   });
 });
 
-test("⛔ registerUser() with no argument makes the code here and hands it back once", async () => {
+test("registerUser() with no argument makes the code here and hands it back once", async () => {
   const client = business();
   const made = await client.registerUser();
   assert.equal(typeof made.accountCode, "string");
@@ -68,7 +68,7 @@ test("⛔ registerUser() with no argument makes the code here and hands it back 
   const [sent] = platformState.registered;
   assert.ok(sent !== undefined);
   assert.deepEqual([sent.accountId, sent.authSecret], [proof.accountId, proof.authSecret]);
-  // ⛔ THE CODE ITSELF NEVER TRAVELS. What the door takes is derived from it and cannot be turned
+  // The code itself never travels. What the door takes is derived from it and cannot be turned
   //    back into it.
   assert.ok(!sent.bearer.includes(code));
   assert.ok(!JSON.stringify(sent).includes(code), "the account code reached the wire");
@@ -88,14 +88,14 @@ test("the server's own ceiling arrives as the refusal it is", async () => {
   await assert.rejects(client.registerUser(), /registered/);
 });
 
-test("⛔ users() pages through every account, and the page it asks for is inside the signature", async () => {
+test("users() pages through every account, and the page it asks for is inside the signature", async () => {
   const client = business();
   const ids = [21, 22, 23, 24, 25].map((n) => toBase64Url(new Uint8Array(16).fill(n)));
   platformState.members = ids.map((id) => ({ account_id: id, created_at: "2026-09-17T00:00:00Z", status: "active" }));
   const seen: string[] = [];
   let after: string | undefined;
   for (;;) {
-    // ⛔ THE FAKE REBUILDS THE SIGNED SENTENCE FROM THE WHOLE TARGET THAT ARRIVED, so a page is
+    // The fake rebuilds the signed sentence from the whole target that arrived, so a page is
     //    only answered when the query string it names was signed as it was sent.
     const page = await client.users({ after, limit: 2 });
     seen.push(...page.users.map((u) => u.accountId));
@@ -108,7 +108,7 @@ test("⛔ users() pages through every account, and the page it asks for is insid
   assert.equal((await client.users()).users.length, ids.length, "no order at all did not start at the first account");
 });
 
-test("⛔ a page size the server would refuse is refused before anything is signed or sent", async () => {
+test("a page size the server would refuse is refused before anything is signed or sent", async () => {
   const client = business();
   const before = drive.calls.length;
   for (const limit of [0, 1001, 2.5, -1]) {
@@ -137,7 +137,7 @@ test("usage() reads what the business's accounts hold, field by field", async ()
   });
 });
 
-test("⛔ delegate() mints a token locally, sends nothing, and refuses more than thirty days", async () => {
+test("delegate() mints a token locally, sends nothing, and refuses more than thirty days", async () => {
   const client = business();
   const before = drive.calls.length;
   const token = await client.delegate({ user: USER_ID, scope: ["files_read"], ttlSecs: 60 });
@@ -147,7 +147,7 @@ test("⛔ delegate() mints a token locally, sends nothing, and refuses more than
   await assert.rejects(client.delegate({ user: USER_ID, scope: [], ttlSecs: 60 }), NmtsError);
 });
 
-test("⛔ rotateKey() proves both halves, and the old key stops working the moment it lands", async () => {
+test("rotateKey() proves both halves, and the old key stops working the moment it lands", async () => {
   const client = business();
   const next = generateBusinessKeys();
   await client.rotateKey(next.privateKey);
@@ -158,7 +158,7 @@ test("⛔ rotateKey() proves both halves, and the old key stops working the mome
   const moved = Nmts.business({ accountId: BUSINESS_ID, privateKey: next.privateKey, server: drive.base });
   const after = await moved.info();
   assert.equal(after.publicKey, next.publicKey);
-  // ⛔ AND THE DATE COMES BACK. «Is the leak we are worried about older or newer than the fix» is
+  // And the date comes back. «Is the leak we are worried about older or newer than the fix» is
   //    the question a rotation leaves behind, and it is unanswerable without this instant.
   assert.equal(after.keyChangedAt, "2026-09-20T12:00:00Z");
 });
@@ -171,7 +171,7 @@ test("a device makes its own key and learns its own id without a request", async
   assert.equal(platformState.registered.length, before, "deriving an id registered something");
 });
 
-test("⛔ the embedded form sends the pair and not the code, and carries the device's own token", async () => {
+test("the embedded form sends the pair and not the code, and carries the device's own token", async () => {
   business();
   const code = await generateCode();
   const token = await Nmts.business({

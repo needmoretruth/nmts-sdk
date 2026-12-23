@@ -1,6 +1,6 @@
 // The account's public codes through every root: list, create, revoke, derive.
 //
-// ⛔ THE CODES ARE THE KEY'S, WHOEVER HOLDS IT. Each verb is walked through the device root, the
+// The codes are the key's, whoever holds it. Each verb is walked through the device root, the
 //    managed root and a delegated identity, and each call must borrow the key exactly once — the
 //    rule that makes the verb the same for a person's own program and a business holding keys.
 
@@ -9,7 +9,7 @@ import { after, before, test } from "node:test";
 
 import { generateBusinessKeys, loadCrypto, mintDelegation, shareKeysAt, toBase64Url } from "@needmoretruth/nmts-cli/portable";
 
-// ⚠ Sealing a share is not a library call; the test seals one the way `nmts share` does.
+// Sealing a share is not a library call; the test seals one the way `nmts share` does.
 import { sealShare } from "../../cli/src/share.ts";
 import { Nmts, ServerError } from "../src/index.ts";
 import { deviceRoot } from "../src/root.ts";
@@ -22,7 +22,7 @@ before(async () => {
 });
 after(() => drive.close());
 
-// ⛔ A DELEGATION TOKEN REACHES THESE DOORS with its `share` bit and the code's proof, and
+// A delegation token reaches these doors with its `share` bit and the code's proof, and
 //    the fake drive asks for both by the server's own table, so its row passes only when both go.
 for (const { name, root, opens } of rootsUnderTest()) {
   const client = (code: string): Nmts =>
@@ -107,7 +107,7 @@ for (const { name, root, opens } of rootsUnderTest()) {
 }
 
 /**
- * ⛔ THE BIT IS THE BUSINESS'S TO GIVE. A token minted without `share` hears the server's
+ * The bit is the business's to give. A token minted without `share` hears the server's
  * `DELEGATION_SCOPE` on all three doors, and `identityFor` still derives offline.
  */
 test("a delegation token without the share bit is refused by the server on list, create and revoke", async () => {

@@ -1,15 +1,15 @@
 // The browser host sits the same contract the Node host sits, and says so when it cannot.
 //
-// ⛔ THE CONTRACT IS THE COMMAND-LINE PACKAGE'S OWN FUNCTION, run here over IndexedDB. Two tests
+// The contract is the command-line package's own function, run here over IndexedDB. Two tests
 //    written separately would drift, and the way that drift shows up is a half-finished upload
 //    that resumes on a laptop and starts again in a page — same account, same file, two answers.
 //
-// ⛔ AND THE FALLBACK IS TESTED, NOT ASSUMED. A private window, blocked site data and a worker
+// And the fallback is tested, not assumed. A private window, blocked site data and a worker
 //    without storage are ordinary; what must not happen is an upload that fails because of one.
 //    The store degrades to memory and `durable` turns false, which is the sentence a caller can
 //    put in front of a person before they start a large upload.
 //
-// ⚠ `fake-indexeddb` IS THE BROWSER'S OWN API, NOT A STUB OF OURS. It implements the specification
+// `fake-indexeddb` is the browser's own API, not a stub of ours. It implements the specification
 //   this module was written against, so what passes here is the transaction behaviour a page has.
 
 import { strict as assert } from "node:assert";
@@ -50,7 +50,7 @@ test("the memory store keeps it too — it is what both hosts' tests fall back t
   assert.deepEqual(await hostContract(browserHost({}, memoryState())), []);
 });
 
-test("⛔ what IndexedDB holds survives a new store: this is the resume an upload depends on", async () => {
+test("what IndexedDB holds survives a new store: this is the resume an upload depends on", async () => {
   const first = idbState();
   await first.write("uploads/keep.bin", new Uint8Array([7, 7, 7]));
   assert.equal(first.durable, true);
@@ -60,7 +60,7 @@ test("⛔ what IndexedDB holds survives a new store: this is the resume an uploa
   await second.remove("uploads/keep.bin");
 });
 
-test("⛔ no IndexedDB is a slower page, not a broken one — and `durable` says which it was", async () => {
+test("no IndexedDB is a slower page, not a broken one — and `durable` says which it was", async () => {
   await withoutIndexedDb(async () => {
     const state = idbState();
     await state.write("manifest/acc", new Uint8Array([1, 2]));
@@ -80,7 +80,7 @@ test("a page has no environment: the addresses come from the client's options an
   assert.equal(host.env(RELAY_ENV_VAR), "https://relay.example");
   assert.equal(host.env(SUI_RPC_ENV_VAR), "https://rpc.example");
   assert.equal(host.env(AGGREGATOR_ENV_VAR), "https://a.example");
-  // ⛔ EVERYTHING ELSE IS UNDEFINED, including the server: where an account talks is an option on
+  // Everything else is undefined, including the server: where an account talks is an option on
   //    the client, not something a page could have been told by a variable.
   assert.equal(host.env(SERVER_ENV_VAR), undefined);
   assert.deepEqual(host.envEntries(), []);
@@ -96,7 +96,7 @@ test("progress lines go where the caller asked, and nowhere when nobody asked", 
   assert.deepEqual(said, ["half way"]);
 });
 
-test("⛔ the zstd register is filled with a real encoder, so a page reads what the browser wrote", async () => {
+test("the zstd register is filled with a real encoder, so a page reads what the browser wrote", async () => {
   forgetBrowserZstd();
   assert.equal(zstdCodec(), null, "something had already filled the register");
   await browserHost({}, memoryState()).zstd.register();
